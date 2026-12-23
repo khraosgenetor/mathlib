@@ -2,6 +2,8 @@
 
 #include <type_traits>
 
+#include "mathlib/core/types/types.hpp"
+
 namespace arithmetic {
 
     /**
@@ -414,6 +416,16 @@ namespace arithmetic {
      */
     template <typename V>
     bool isOdd(V a);
+
+
+    // Reject bool arguments before they can convert to int.
+    template <typename V,
+              std::enable_if_t<mathlib::detail::is_boolean_v<V>, int> = 0>
+    unsigned long long factorial(V a) = delete;
+
+    template <typename V,
+              std::enable_if_t<mathlib::detail::is_boolean_v<V>, int> = 0>
+    long double factorial_d(V a) = delete;
 
 }
 

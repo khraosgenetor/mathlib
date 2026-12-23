@@ -272,7 +272,7 @@ all 123 tests have passed on the current development environment.
 ## pending improvements
 
 - [ ] integrate core numeric promotion
-- [ ] enforce numeric input restrictions
+- [x] enforce numeric input restrictions (including exclusion of bool)
 - [ ] implement exponential range reduction
 - [ ] improve negative exponential argument stability
 - [ ] eliminate unnecessary partial sum recomputation

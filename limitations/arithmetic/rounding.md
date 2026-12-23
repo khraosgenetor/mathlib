@@ -20,7 +20,7 @@ implementation: 6/6 (100%)
 - supported floating-point input ranges are restricted by the representable range of long long.
 - floating-point values outside the supported range are rejected even when they already represent whole numbers.
 - arbitrary-precision arithmetic is not supported.
-- boolean inputs are not explicitly excluded.
+- boolean inputs are rejected at compile time.
 - signed-zero preservation is not guaranteed.
 - floating-point results are subject to rounding and precision loss.
 - all dependent rounding functions inherit relevant restrictions from `trunc()`.
@@ -48,7 +48,7 @@ implementation: 6/6 (100%)
 - negative floating-point zero is converted to positive zero.
 - negative fractional inputs between negative one and zero produce positive zero.
 - behaviour differs from standard library truncation functions for non-finite and sufficiently large floating-point inputs.
-- boolean inputs are accepted as integral values.
+- boolean inputs are rejected at compile time.
 
 ### complexity
 
@@ -223,8 +223,8 @@ all 150 tests have passed on the current development environment.
 
 ## pending improvements
 
-- [ ] enforce numeric input restrictions
-- [ ] exclude boolean inputs
+- [x] enforce numeric input restrictions
+- [x] exclude boolean inputs
 - [ ] remove dependence on long long conversion for floating-point truncation
 - [ ] support the full finite floating-point input range
 - [ ] improve portability of integer range validation

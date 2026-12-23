@@ -47,7 +47,7 @@ implementation: 4/4 (100%)
 - repeated multiplication or division may accumulate floating-point rounding errors.
 - floating-point overflow and underflow are not detected.
 - NaN and infinity are not explicitly rejected.
-- boolean base types are not explicitly excluded.
+- boolean bases and exponents are rejected at compile time.
 - exact integer results are not guaranteed even when the mathematical result is integral.
 
 ### complexity
@@ -130,7 +130,7 @@ n represents the integer exponent.
 - sufficiently small non-zero inputs may produce floating-point underflow.
 - exact integer squares are not guaranteed for large integral inputs.
 - NaN and infinity are not explicitly rejected.
-- boolean inputs are not explicitly excluded.
+- boolean inputs are rejected at compile time.
 
 ### complexity
 
@@ -155,7 +155,7 @@ n represents the integer exponent.
 - sufficiently small non-zero inputs may produce floating-point underflow.
 - exact integer cubes are not guaranteed for large integral inputs.
 - NaN and infinity are not explicitly rejected.
-- boolean inputs are not explicitly excluded.
+- boolean inputs are rejected at compile time.
 
 ### complexity
 
@@ -178,7 +178,7 @@ all 89 tests have passed on the current development environment.
 ## pending improvements
 
 - [ ] integrate core numeric promotion
-- [ ] enforce numeric input restrictions
+- [x] enforce numeric input restrictions for bases and real exponents
 - [ ] enforce integral exponent restrictions in `power()`
 - [ ] implement exponentiation by squaring
 - [ ] prevent exponent loop-counter overflow

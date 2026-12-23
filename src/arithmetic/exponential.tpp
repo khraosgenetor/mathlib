@@ -1,3 +1,5 @@
+#include "mathlib/core/types/types.hpp"
+
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -9,7 +11,7 @@
 namespace arithmetic {
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> ln(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -69,8 +71,8 @@ namespace arithmetic {
     std::conditional_t<std::is_integral_v<std::common_type_t<V1, V2>>, double,
                        std::common_type_t<V1, V2>>
     log(V1 a, V2 b) {
-        static_assert(std::is_arithmetic_v<V1> && std::is_arithmetic_v<V2>,
-                      "Expected numeric types");
+        static_assert(mathlib::is_numeric_v<V1> && mathlib::is_numeric_v<V2>,
+                      "Expected numeric types excluding bool");
 
         using CommonVariableType = std::common_type_t<V1, V2>;
 
@@ -96,7 +98,7 @@ namespace arithmetic {
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> log2(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -108,7 +110,7 @@ namespace arithmetic {
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> log10(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -120,7 +122,7 @@ namespace arithmetic {
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> exp(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -149,7 +151,7 @@ namespace arithmetic {
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> exp2(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -161,7 +163,7 @@ namespace arithmetic {
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> exp10(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 

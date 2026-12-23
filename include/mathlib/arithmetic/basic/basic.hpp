@@ -3,6 +3,8 @@
 #include <type_traits>
 #include <variant>
 
+#include "mathlib/core/types/types.hpp"
+
 namespace arithmetic {
 
     /**
@@ -367,6 +369,17 @@ namespace arithmetic {
      */
     template <typename Func>
     auto pi(int ll, int ul, Func f);
+
+    // Reject bool bounds instead of silently converting them to int.
+    template <typename L, typename U, typename Func,
+              std::enable_if_t<mathlib::detail::is_boolean_v<L> ||
+                                   mathlib::detail::is_boolean_v<U>, int> = 0>
+    auto sigma(L ll, U ul, Func f) = delete;
+
+    template <typename L, typename U, typename Func,
+              std::enable_if_t<mathlib::detail::is_boolean_v<L> ||
+                                   mathlib::detail::is_boolean_v<U>, int> = 0>
+    auto pi(L ll, U ul, Func f) = delete;
 
 }
 

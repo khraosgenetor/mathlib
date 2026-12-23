@@ -7,28 +7,28 @@ the arithmetic module provides fundamental mathematical operations, integer util
 | submodule | implemented | progress | limitations |
 |---|---:|---:|---|
 | basic | 12/12 | 100% | [view](basic.md) |
-| integer | 2/7 | 28.57% | [view](integer.md) |
+| integer | 7/7 | 100% | [view](integer.md) |
 | powers | 4/4 | 100% | [view](powers.md) |
 | exponential | 7/7 | 100% | [view](exponential.md) |
 | roots | 3/3 | 100% | [view](roots.md) |
 | rounding | 6/6 | 100% | [view](rounding.md) |
 | comparison | 3/3 | 100% | [view](comparison.md) |
-| total | 37/42 | 88.10% | |
+| total | 42/42 | 100% | |
 
 ## testing status
 
 | submodule | passing tests |
 |---|---:|
 | basic | 68 |
-| integer | 11 |
+| integer | 171 |
 | powers | 89 |
 | exponential | 123 |
 | roots | 82 |
 | rounding | 150 |
 | comparison | 130 |
-| total | 653 |
+| total | 813 |
 
-all 653 arithmetic tests have passed on the current development environment.
+all 813 arithmetic tests have passed on the current development environment.
 
 ## general limitations
 
@@ -46,11 +46,7 @@ all 653 arithmetic tests have passed on the current development environment.
 
 ## pending functions
 
-- [ ] `gcd()`
-- [ ] `lcm()`
-- [ ] `is_prime()`
-- [ ] `is_even()`
-- [ ] `is_odd()`
+none; all 42 planned arithmetic functions are implemented.
 
 ## verification and improvements
 

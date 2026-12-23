@@ -36,3 +36,29 @@ target_compile_options(core_test PRIVATE
 )
 
 add_test(NAME core_test COMMAND core_test)
+
+# Each target is intentionally ill-formed and excluded from ordinary builds.
+# CTest passes only when compilation fails with the expected diagnostic.
+function(add_core_negative_test name macro expected)
+    set(target core_negative_${name})
+    add_executable(${target} EXCLUDE_FROM_ALL tests/core_negative.cpp)
+    target_link_libraries(${target} PRIVATE mathlib)
+    target_compile_definitions(${target} PRIVATE ${macro})
+
+    add_test(NAME ${target}
+        COMMAND "${CMAKE_COMMAND}"
+            "-Dbuild_dir=${CMAKE_BINARY_DIR}"
+            "-Dtarget=${target}"
+            "-Dconfig=$<CONFIG>"
+            "-Dexpected=${expected}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_compile_failure.cmake"
+    )
+    set_tests_properties(${target} PROPERTIES RUN_SERIAL TRUE)
+endfunction()
+
+add_core_negative_test(unsupported_range TEST_UNSUPPORTED_RANGE
+    "No signed integer type can represent both input types")
+add_core_negative_test(bool TEST_BOOL
+    "Expected numeric types excluding bool")
+add_core_negative_test(non_numeric TEST_NON_NUMERIC
+    "Expected numeric types excluding bool")

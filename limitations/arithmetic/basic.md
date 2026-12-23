@@ -23,7 +23,8 @@ implementation: 12/12 (100%)
 
 - numeric promotion currently relies on standard c++ common-type rules.
 - mixed signedness is not consistently handled.
-- boolean operands are not explicitly rejected.
+- boolean and other non-arithmetic scalar operands are rejected at compile time.
+- boolean summation/product bounds and callable results are rejected.
 - arithmetic overflow and underflow are not checked.
 - floating-point precision depends on the underlying numeric type.
 - non-finite input handling is not standardized.
@@ -185,7 +186,7 @@ implementation: 12/12 (100%)
 - NaN currently produces zero.
 - positive and negative floating-point zero are not distinguished.
 - unsigned inputs cannot produce a negative sign.
-- no explicit numeric type validation is performed.
+- numeric input types are validated at compile time.
 
 ### complexity
 
@@ -275,7 +276,7 @@ n represents the number of terms in the product.
 ## pending improvements
 
 - [ ] integrate `mathlib::common_numeric_type_t`
-- [ ] enforce numeric type restrictions
+- [x] enforce numeric type restrictions for scalar operands
 - [ ] implement consistent mixed signedness handling
 - [ ] implement overflow and underflow detection
 - [ ] resolve minimum signed integer edge cases

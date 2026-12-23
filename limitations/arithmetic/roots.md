@@ -164,7 +164,7 @@ all 82 tests have passed on the current development environment.
 ## pending improvements
 
 - [ ] integrate core numeric promotion
-- [ ] enforce numeric input restrictions
+- [x] enforce numeric input restrictions for radicands; reject bool indices
 - [ ] enforce integral root index restrictions
 - [ ] improve reciprocal exponent precision
 - [ ] improve exact perfect-power root handling

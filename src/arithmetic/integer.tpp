@@ -139,6 +139,9 @@ namespace arithmetic {
 
     template <typename V>
     bool isEven(V a) {
+        static_assert(std::is_integral_v<V> && mathlib::is_numeric_v<V>,
+                      "Expected an integral type excluding bool");
+
         if (a%2 != 0) {
             return false;
         }
@@ -147,6 +150,9 @@ namespace arithmetic {
 
     template <typename V>
     bool isOdd(V a) {
+        static_assert(std::is_integral_v<V> && mathlib::is_numeric_v<V>,
+                      "Expected an integral type excluding bool");
+
         return !isEven(a);
     }
 }

@@ -2,6 +2,8 @@
 
 #include <type_traits>
 
+#include "mathlib/core/types/types.hpp"
+
 namespace arithmetic {
     /**
      * @brief Calculates the nth root of a real number.
@@ -186,6 +188,12 @@ namespace arithmetic {
      */
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> cbrt(V a);
+
+    // Reject bool indices before they can convert to int.
+    template <typename V, typename N,
+              std::enable_if_t<mathlib::detail::is_boolean_v<N>, int> = 0>
+    auto nth_root(V a, N n) = delete;
+
 }
 
 #include "src/arithmetic/roots.tpp"

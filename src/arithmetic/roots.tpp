@@ -1,3 +1,5 @@
+#include "mathlib/core/types/types.hpp"
+
 #include <stdexcept>
 #include <type_traits>
 
@@ -6,7 +8,7 @@
 namespace arithmetic {
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> nth_root(V a, int n) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 

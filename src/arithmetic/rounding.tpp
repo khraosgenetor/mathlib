@@ -1,3 +1,5 @@
+#include "mathlib/core/types/types.hpp"
+
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -7,7 +9,7 @@
 namespace arithmetic {
     template <typename V>
     V trunc(V a) {
-        static_assert(std::is_arithmetic_v<V>, "Expected a numeric type");
+        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         if constexpr (std::is_integral_v<V>) {
             return a;

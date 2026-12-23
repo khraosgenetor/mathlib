@@ -16,6 +16,10 @@ namespace mathlib {
         (std::is_signed_v<V1> != std::is_signed_v<V2>);
 
     namespace detail {
+        template <typename V>
+        inline constexpr bool is_boolean_v =
+            std::is_same_v<std::remove_cv_t<std::remove_reference_t<V>>, bool>;
+
         template <int Digits>
         struct signed_type {
             using type = std::conditional_t<

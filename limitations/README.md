@@ -23,12 +23,12 @@ this directory documents the known limitations, implementation restrictions, num
 | trigonometry | [view](trigonometry/README.md) |
 | geometry | [view](geometry/README.md) |
 | calculus | [view](calculus/README.md) |
-| differential equations | [view](differential_equations/README.md) |
+| differential equations | [view](calculus/differential_equations/README.md) |
 | number theory | [view](number_theory/README.md) |
 | discrete mathematics | [view](discrete/README.md) |
-| combinatorics | [view](combinatorics/README.md) |
+| combinatorics | [view](discrete/combinatorics/README.md) |
 | probability | [view](probability/README.md) |
-| distributions | [view](distributions/README.md) |
+| distributions | [view](probability/distributions/README.md) |
 | statistics | [view](statistics/README.md) |
 | analysis | [view](analysis/README.md) |
 | numerical methods | [view](numerical/README.md) |

@@ -2,6 +2,8 @@
 
 #include <type_traits>
 
+#include "mathlib/core/types/types.hpp"
+
 namespace arithmetic {
 
     /**
@@ -213,6 +215,12 @@ namespace arithmetic {
      */
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> cube(V a);
+
+
+    // Reject bool exponents before they can convert to int.
+    template <typename V, typename E,
+              std::enable_if_t<mathlib::detail::is_boolean_v<E>, int> = 0>
+    auto power(V a, E b) = delete;
 
 }
 
