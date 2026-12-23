@@ -22,13 +22,13 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 ### modules and submodules
 
 - [ ] arithmetic
-  - [x] basic
+  - [ ] basic
+  - [ ] exponential
   - [ ] powers
   - [ ] roots
   - [ ] rounding
   - [ ] comparison
   - [ ] integer
-  - [ ] exponential
 - [ ] algebra
   - [ ] elementary
   - [ ] polynomials
@@ -157,13 +157,13 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 | module | submodule | desc | implement_check |
 | --- | --- | --- | :---: |
-| arithmetic | basic | basic arithmetic operations | ☑ |
+| arithmetic | basic | basic arithmetic operations | ☐ |
+| arithmetic | exponential | exponential and logarithmic functions | ☐ |
 | arithmetic | powers | integer and real exponentiation | ☐ |
 | arithmetic | roots | root extraction | ☐ |
 | arithmetic | rounding | rounding and truncation | ☐ |
 | arithmetic | comparison | numeric comparisons | ☐ |
 | arithmetic | integer | integer properties and operations | ☐ |
-| arithmetic | exponential | exponential and logarithmic functions | ☐ |
 | algebra | elementary | elementary algebra | ☐ |
 | algebra | polynomials | polynomial operations | ☐ |
 | algebra | equations | equation solving | ☐ |
@@ -287,6 +287,15 @@ table checkboxes are status symbols (edit the markdown to update them).
 | basic | `reciprocal()` | multiplicative inverse | ☑ |
 | basic | `sgn()` | signum | ☑ |
 | basic | `negate()` | additive inverse | ☑ |
+| basic | `sigma()` | general summation | ☐ |
+| basic | `product()` | general product | ☐ |
+| exponential | `exp()` | natural exponential | ☐ |
+| exponential | `exp2()` | base-2 exponential | ☐ |
+| exponential | `exp10()` | base-10 exponential | ☐ |
+| exponential | `ln()` | natural logarithm | ☐ |
+| exponential | `log()` | logarithm | ☐ |
+| exponential | `log10()` | base-10 logarithm | ☐ |
+| exponential | `log2()` | base-2 logarithm | ☐ |
 | powers | `power()` | integer exponentiation | ☐ |
 | powers | `power_d()` | real exponentiation | ☐ |
 | powers | `square()` | second power | ☐ |
@@ -307,12 +316,6 @@ table checkboxes are status symbols (edit the markdown to update them).
 | integer | `is_prime()` | check whether prime | ☐ |
 | integer | `is_even()` | check whether even | ☐ |
 | integer | `is_odd()` | check whether odd | ☐ |
-| exponential | `exp()` | natural exponential | ☐ |
-| exponential | `exp2()` | base-2 exponential | ☐ |
-| exponential | `ln()` | natural logarithm | ☐ |
-| exponential | `log()` | logarithm | ☐ |
-| exponential | `log10()` | base-10 logarithm | ☐ |
-| exponential | `log2()` | base-2 logarithm | ☐ |
 
 ### algebra
 
@@ -685,4 +688,3 @@ table checkboxes are status symbols (edit the markdown to update them).
 | differential | `is_regular_point()` | check whether regular point | ☐ |
 | computational | `persistent_homology()` | persistent homology calculation | ☐ |
 | computational | `simplicial_complex()` | simplicial complex calculation | ☐ |
-
