@@ -4,3 +4,4 @@
 #include "powers/powers.hpp"
 #include "integer/integer.hpp"
 #include "exponential/exponential.hpp"
+#include "roots/roots.hpp"

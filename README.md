@@ -17,21 +17,36 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 `[x]` / ☑ = implemented; `[ ]` / ☐ = pending. implementation does not mean tested or numerically complete.
 
-- [x] initial tests for implemented arithmetic functions (72/72 passed)
+- [x] initial tests for implemented arithmetic functions (373/373 passed)
 - [ ] sanitizer testing
 - [ ] comprehensive numerical and edge-case testing
 
-implemented functions: 15/342
+implemented functions: 28/342 (8.19%)
 
-see [LIMITATIONS.md](LIMITATIONS.md) for known limitations and testing details.
+arithmetic implementation: 28/40 (70%)
+
+see [LIMITATIONS_ARITHMETIC.md](LIMITATIONS_ARITHMETIC.md) for known limitations and testing details.
+
+### arithmetic testing status
+
+| submodule | implemented | tests passed | tests failed |
+| --- | ---: | ---: | ---: |
+| basic | 12/12 | 68 | 0 |
+| exponential | 7/7 | 123 | 0 |
+| powers | 4/4 | 89 | 0 |
+| roots | 3/3 | 82 | 0 |
+| rounding | 0/4 | — | — |
+| comparison | 0/3 | — | — |
+| integer | 2/7 | 11 | 0 |
+| total | 28/40 | 373 | 0 |
 
 ### modules and submodules
 
 - [ ] arithmetic
-  - [ ] basic
-  - [ ] exponential
-  - [ ] powers
-  - [ ] roots
+  - [x] basic
+  - [x] exponential
+  - [x] powers
+  - [x] roots
   - [ ] rounding
   - [ ] comparison
   - [ ] integer
@@ -163,10 +178,10 @@ see [LIMITATIONS.md](LIMITATIONS.md) for known limitations and testing details.
 
 | module | submodule | desc | implement_check |
 | --- | --- | --- | :---: |
-| arithmetic | basic | basic arithmetic operations | ☐ |
-| arithmetic | exponential | exponential and logarithmic functions | ☐ |
-| arithmetic | powers | integer and real exponentiation | ☐ |
-| arithmetic | roots | root extraction | ☐ |
+| arithmetic | basic | basic arithmetic operations | ☑ |
+| arithmetic | exponential | exponential and logarithmic functions | ☑ |
+| arithmetic | powers | integer and real exponentiation | ☑ |
+| arithmetic | roots | root extraction | ☑ |
 | arithmetic | rounding | rounding and truncation | ☐ |
 | arithmetic | comparison | numeric comparisons | ☐ |
 | arithmetic | integer | integer properties and operations | ☐ |
@@ -294,21 +309,21 @@ table checkboxes are status symbols (edit the markdown to update them).
 | basic | `sgn()` | signum | ☑ |
 | basic | `negate()` | additive inverse | ☑ |
 | basic | `sigma()` | general summation | ☑ |
-| basic | `product()` | general product | ☐ |
+| basic | `pi()` | general product | ☑ |
 | exponential | `exp()` | natural exponential | ☑ |
-| exponential | `exp2()` | base-2 exponential | ☐ |
-| exponential | `exp10()` | base-10 exponential | ☐ |
-| exponential | `ln()` | natural logarithm | ☐ |
-| exponential | `log()` | logarithm | ☐ |
-| exponential | `log10()` | base-10 logarithm | ☐ |
-| exponential | `log2()` | base-2 logarithm | ☐ |
+| exponential | `exp2()` | base-2 exponential | ☑ |
+| exponential | `exp10()` | base-10 exponential | ☑ |
+| exponential | `ln()` | natural logarithm | ☑ |
+| exponential | `log()` | logarithm | ☑ |
+| exponential | `log10()` | base-10 logarithm | ☑ |
+| exponential | `log2()` | base-2 logarithm | ☑ |
 | powers | `power()` | integer exponentiation | ☑ |
-| powers | `power_d()` | real exponentiation | ☐ |
-| powers | `square()` | second power | ☐ |
-| powers | `cube()` | third power | ☐ |
-| roots | `sqrt()` | square root | ☐ |
-| roots | `cbrt()` | cube root | ☐ |
-| roots | `nth_root()` | nth root | ☐ |
+| powers | `power_d()` | real exponentiation | ☑ |
+| powers | `square()` | second power | ☑ |
+| powers | `cube()` | third power | ☑ |
+| roots | `sqrt()` | square root | ☑ |
+| roots | `cbrt()` | cube root | ☑ |
+| roots | `nth_root()` | nth root | ☑ |
 | rounding | `floor()` | floor calculation | ☐ |
 | rounding | `ceil()` | ceil calculation | ☐ |
 | rounding | `round()` | round calculation | ☐ |

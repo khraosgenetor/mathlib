@@ -97,4 +97,13 @@ namespace arithmetic {
         }
         return res;
     }
+
+    template <typename Func>
+    auto pi(int ll, int ul, Func f) {
+        decltype(f(0)) res = 1;
+        for (int i = ll; i <= ul; i++) {
+            res *= f(i);
+        }
+        return res;
+    }
 }
