@@ -1,8 +1,17 @@
 # mathlib
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE.md)
 
 a c++ mathematical library, written from scratch. the aim is to implement mathematical functions without relying on `<cmath>` for the core implementations.
 
 currently under development.
+
+## license
+
+mathlib is licensed under the Mozilla Public License 2.0 (MPL-2.0).
+
+the library can be used, modified and distributed for both personal and commercial purposes, subject to the terms of the license.
+
+see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 ## implementation tracker
 
