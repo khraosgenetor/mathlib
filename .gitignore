@@ -1,0 +1,40 @@
+# build directories
+/build/
+/build-*/
+/cmake-build-*/
+
+# cmake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+Testing/
+
+# compiled object files
+*.o
+*.obj
+
+# compiled libraries
+*.a
+*.so
+*.so.*
+*.dll
+*.dylib
+*.lib
+
+# executables
+*.exe
+*.out
+
+# debugging and profiling files
+*.d
+*.gcno
+*.gcda
+*.profraw
+*.profdata
+
+# temporary files
+*.tmp
+*.swp
+*~

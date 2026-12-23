@@ -17,7 +17,13 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 `[x]` / ☑ = implemented; `[ ]` / ☐ = pending. implementation does not mean tested or numerically complete.
 
-- [ ] tests for basic arithmetic
+- [x] initial tests for implemented arithmetic functions (72/72 passed)
+- [ ] sanitizer testing
+- [ ] comprehensive numerical and edge-case testing
+
+implemented functions: 15/342
+
+see [LIMITATIONS.md](LIMITATIONS.md) for known limitations and testing details.
 
 ### modules and submodules
 
@@ -269,7 +275,7 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 ## function tracker
 
-function names outside `arithmetic/basic` are planned and may change. overlapping operations across modules may reuse a shared implementation.
+unimplemented function names are planned and may change. overlapping operations across modules may reuse a shared implementation.
 
 table checkboxes are status symbols (edit the markdown to update them).
 
@@ -287,16 +293,16 @@ table checkboxes are status symbols (edit the markdown to update them).
 | basic | `reciprocal()` | multiplicative inverse | ☑ |
 | basic | `sgn()` | signum | ☑ |
 | basic | `negate()` | additive inverse | ☑ |
-| basic | `sigma()` | general summation | ☐ |
+| basic | `sigma()` | general summation | ☑ |
 | basic | `product()` | general product | ☐ |
-| exponential | `exp()` | natural exponential | ☐ |
+| exponential | `exp()` | natural exponential | ☑ |
 | exponential | `exp2()` | base-2 exponential | ☐ |
 | exponential | `exp10()` | base-10 exponential | ☐ |
 | exponential | `ln()` | natural logarithm | ☐ |
 | exponential | `log()` | logarithm | ☐ |
 | exponential | `log10()` | base-10 logarithm | ☐ |
 | exponential | `log2()` | base-2 logarithm | ☐ |
-| powers | `power()` | integer exponentiation | ☐ |
+| powers | `power()` | integer exponentiation | ☑ |
 | powers | `power_d()` | real exponentiation | ☐ |
 | powers | `square()` | second power | ☐ |
 | powers | `cube()` | third power | ☐ |
@@ -312,7 +318,8 @@ table checkboxes are status symbols (edit the markdown to update them).
 | comparison | `clamp()` | clamp calculation | ☐ |
 | integer | `gcd()` | greatest common divisor | ☐ |
 | integer | `lcm()` | least common multiple | ☐ |
-| integer | `factorial()` | factorial calculation | ☐ |
+| integer | `factorial()` | factorial calculation | ☑ |
+| integer | `factorial_d()` | floating-point factorial calculation | ☑ |
 | integer | `is_prime()` | check whether prime | ☐ |
 | integer | `is_even()` | check whether even | ☐ |
 | integer | `is_odd()` | check whether odd | ☐ |

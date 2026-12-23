@@ -36,6 +36,9 @@ namespace arithmetic {
 
     template <typename V>
     V negate(V a);
+
+    template <typename Func>
+    auto sigma(int ll, int ul, Func f);
 }
 
 #include "src/arithmetic/basic.tpp"

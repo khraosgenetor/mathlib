@@ -88,4 +88,13 @@ namespace arithmetic {
     V negate(V a) {
         return mul(a, -1);
     }
+
+    template <typename Func>
+    auto sigma(int ll, int ul, Func f) {
+        decltype(f(0)) res = 0;
+        for (int i = ll; i <= ul; i++) {
+            res += f(i);
+        }
+        return res;
+    }
 }
