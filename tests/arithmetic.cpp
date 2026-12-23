@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <type_traits>
 #include <variant>
+#include <algorithm>
+#include <numeric>
 
 int passed = 0;
 int failed = 0;
@@ -276,6 +278,237 @@ int main() {
 
     check_exception<std::invalid_argument>([] { arithmetic::factorial_d(-1); },
                                            "factorial_d: negative");
+
+
+    // gcd() — 40 checks
+    check(arithmetic::gcd(12, 18) == 6, "gcd(12, 18)");
+    check(arithmetic::gcd(48, 36) == 12, "gcd(48, 36)");
+    check(arithmetic::gcd(7, 13) == 1, "gcd(7, 13)");
+    check(arithmetic::gcd(25, 25) == 25, "gcd(25, 25)");
+    check(arithmetic::gcd(1, 100) == 1, "gcd(1, 100)");
+    check(arithmetic::gcd(100, 1) == 1, "gcd(100, 1)");
+    check(arithmetic::gcd(24, 8) == 8, "gcd(24, 8)");
+    check(arithmetic::gcd(8, 24) == 8, "gcd(8, 24)");
+    check(arithmetic::gcd(270, 192) == 6, "gcd(270, 192)");
+    check(arithmetic::gcd(144, 89) == 1, "gcd(144, 89)");
+    check(arithmetic::gcd(-12, 18) == 6, "gcd(-12, 18)");
+    check(arithmetic::gcd(12, -18) == 6, "gcd(12, -18)");
+    check(arithmetic::gcd(-12, -18) == 6, "gcd(-12, -18)");
+    check(arithmetic::gcd(-25, -25) == 25, "gcd(-25, -25)");
+    check(arithmetic::gcd(-7, 13) == 1, "gcd(-7, 13)");
+    check(arithmetic::gcd(-1, -100) == 1, "gcd(-1, -100)");
+    check(arithmetic::gcd(0, 15) == 15, "gcd(0, 15)");
+    check(arithmetic::gcd(15, 0) == 15, "gcd(15, 0)");
+    check(arithmetic::gcd(0, 0) == 0, "gcd(0, 0)");
+    check(arithmetic::gcd(-15, 0) == 15, "gcd(-15, 0)");
+    check(arithmetic::gcd(0, -15) == 15, "gcd(0, -15)");
+    check(arithmetic::gcd(12, 18U) == 6, "gcd(12, 18U)");
+    check(arithmetic::gcd(-12, 18U) == 6, "gcd(-12, 18U)");
+    check(arithmetic::gcd(12ULL, -18) == 6, "gcd(12ULL, -18)");
+    check(arithmetic::gcd(48LL, 36U) == 12, "gcd(48LL, 36U)");
+    check(arithmetic::gcd(short(24), 36L) == 12, "gcd(short(24), 36L)");
+    check(arithmetic::gcd(12UL, 18ULL) == 6, "gcd(12UL, 18ULL)");
+    {
+        constexpr int imin = std::numeric_limits<int>::min();
+        constexpr unsigned int imag = 0U - static_cast<unsigned int>(imin);
+        constexpr long long llmin = std::numeric_limits<long long>::min();
+        constexpr unsigned long long llmag = 0ULL - static_cast<unsigned long long>(llmin);
+        constexpr auto umax = std::numeric_limits<unsigned long long>::max();
+    check(arithmetic::gcd(imin, 0) == imag, "gcd limits: imin, 0");
+    check(arithmetic::gcd(imin, imin) == imag, "gcd limits: imin, imin");
+    check(arithmetic::gcd(llmin, 0LL) == llmag, "gcd limits: llmin, 0LL");
+    check(arithmetic::gcd(umax, umax) == umax, "gcd limits: umax, umax");
+    check(arithmetic::gcd(umax, 1ULL) == 1, "gcd limits: umax, 1ULL");
+    check(arithmetic::gcd(umax, umax - 1) == 1, "gcd limits: umax, umax - 1");
+    }
+    check(std::is_same_v<decltype(arithmetic::gcd(1, 2)), unsigned int>, "gcd return type: unsigned int");
+    check(std::is_same_v<decltype(arithmetic::gcd(1LL, 2LL)), unsigned long long>, "gcd return type: unsigned long long");
+    check(std::is_same_v<decltype(arithmetic::gcd(short(1), short(2))), unsigned short>, "gcd return type: unsigned short");
+    check(std::is_same_v<decltype(arithmetic::gcd(1, 2ULL)), unsigned long long>, "gcd return type: unsigned long long");
+    {
+        bool reference = true, symmetry = true, divisibility = true;
+        for (int a = -100; a <= 100; ++a) {
+            for (int b = -100; b <= 100; ++b) {
+                auto g = arithmetic::gcd(a, b);
+                reference &= g == static_cast<unsigned int>(std::gcd(a, b));
+                symmetry &= g == arithmetic::gcd(b, a);
+                divisibility &= g ? (a % static_cast<int>(g) == 0 && b % static_cast<int>(g) == 0) : (a == 0 && b == 0);
+            }
+        }
+        check(reference, "gcd standard reference");
+        check(symmetry, "gcd symmetry");
+        check(divisibility, "gcd common divisor identity");
+    }
+    // lcm() — 40 checks
+    check(arithmetic::lcm(12, 18) == 36, "lcm(12, 18)");
+    check(arithmetic::lcm(48, 36) == 144, "lcm(48, 36)");
+    check(arithmetic::lcm(7, 13) == 91, "lcm(7, 13)");
+    check(arithmetic::lcm(25, 25) == 25, "lcm(25, 25)");
+    check(arithmetic::lcm(1, 100) == 100, "lcm(1, 100)");
+    check(arithmetic::lcm(100, 1) == 100, "lcm(100, 1)");
+    check(arithmetic::lcm(24, 8) == 24, "lcm(24, 8)");
+    check(arithmetic::lcm(8, 24) == 24, "lcm(8, 24)");
+    check(arithmetic::lcm(270, 192) == 8640, "lcm(270, 192)");
+    check(arithmetic::lcm(144, 89) == 12816, "lcm(144, 89)");
+    check(arithmetic::lcm(-12, 18) == 36, "lcm(-12, 18)");
+    check(arithmetic::lcm(12, -18) == 36, "lcm(12, -18)");
+    check(arithmetic::lcm(-12, -18) == 36, "lcm(-12, -18)");
+    check(arithmetic::lcm(-25, -25) == 25, "lcm(-25, -25)");
+    check(arithmetic::lcm(-7, 13) == 91, "lcm(-7, 13)");
+    check(arithmetic::lcm(0, 15) == 0, "lcm(0, 15)");
+    check(arithmetic::lcm(15, 0) == 0, "lcm(15, 0)");
+    check(arithmetic::lcm(0, 0) == 0, "lcm(0, 0)");
+    check(arithmetic::lcm(-15, 0) == 0, "lcm(-15, 0)");
+    check(arithmetic::lcm(0, -15) == 0, "lcm(0, -15)");
+    check(arithmetic::lcm(12, 18U) == 36, "lcm(12, 18U)");
+    check(arithmetic::lcm(-12, 18U) == 36, "lcm(-12, 18U)");
+    check(arithmetic::lcm(12ULL, -18) == 36, "lcm(12ULL, -18)");
+    check(arithmetic::lcm(short(24), 36L) == 72, "lcm(short(24), 36L)");
+    check(arithmetic::lcm(12UL, 18ULL) == 36, "lcm(12UL, 18ULL)");
+    {
+        constexpr int imin = std::numeric_limits<int>::min();
+        constexpr unsigned int imag = 0U - static_cast<unsigned int>(imin);
+        constexpr long long llmin = std::numeric_limits<long long>::min();
+        constexpr unsigned long long llmag = 0ULL - static_cast<unsigned long long>(llmin);
+        constexpr auto umax = std::numeric_limits<unsigned long long>::max();
+        check(arithmetic::lcm(imin, 1) == imag, "lcm minimum int");
+        check(arithmetic::lcm(llmin, 1LL) == llmag, "lcm minimum long long");
+        check(arithmetic::lcm(umax, 1ULL) == umax, "lcm maximum unsigned");
+        check(arithmetic::lcm(umax, umax) == umax, "lcm avoids intermediate overflow");
+        check(arithmetic::lcm(umax, 0ULL) == 0, "lcm maximum unsigned and zero");
+        check_exception<std::overflow_error>([] { arithmetic::lcm(std::numeric_limits<unsigned int>::max(), 2U); }, "lcm unsigned int overflow");
+        check_exception<std::overflow_error>([=] { arithmetic::lcm(umax, 2ULL); }, "lcm unsigned long long overflow");
+        check_exception<std::overflow_error>([=] { arithmetic::lcm(umax, umax - 1); }, "lcm consecutive maximum overflow");
+        check_exception<std::overflow_error>([] { arithmetic::lcm(std::numeric_limits<unsigned short>::max(), static_cast<unsigned short>(2)); }, "lcm unsigned short overflow");
+    }
+    check(std::is_same_v<decltype(arithmetic::lcm(1, 2)), unsigned int>, "lcm return type: unsigned int");
+    check(std::is_same_v<decltype(arithmetic::lcm(1, 2ULL)), unsigned long long>, "lcm return type: unsigned long long");
+    check(std::is_same_v<decltype(arithmetic::lcm(short(1), short(2))), unsigned short>, "lcm return type: unsigned short");
+    {
+        bool reference = true, symmetry = true, product_identity = true;
+        for (int a = -100; a <= 100; ++a) {
+            for (int b = -100; b <= 100; ++b) {
+                auto l = arithmetic::lcm(a, b);
+                auto g = arithmetic::gcd(a, b);
+                reference &= l == static_cast<unsigned int>(std::lcm(a, b));
+                symmetry &= l == arithmetic::lcm(b, a);
+                product_identity &= g * l == static_cast<unsigned int>(std::abs(a * b));
+            }
+        }
+        check(reference, "lcm standard reference");
+        check(symmetry, "lcm symmetry");
+        check(product_identity, "gcd lcm product identity");
+    }
+    // isPrime() — 40 checks
+    check(arithmetic::isPrime(2), "isPrime(2)");
+    check(arithmetic::isPrime(3), "isPrime(3)");
+    check(arithmetic::isPrime(5), "isPrime(5)");
+    check(arithmetic::isPrime(7), "isPrime(7)");
+    check(arithmetic::isPrime(11), "isPrime(11)");
+    check(arithmetic::isPrime(13), "isPrime(13)");
+    check(arithmetic::isPrime(17), "isPrime(17)");
+    check(arithmetic::isPrime(19), "isPrime(19)");
+    check(arithmetic::isPrime(23), "isPrime(23)");
+    check(arithmetic::isPrime(97), "isPrime(97)");
+    check(arithmetic::isPrime(7919), "isPrime(7919)");
+    check(arithmetic::isPrime(104729), "isPrime(104729)");
+    check(arithmetic::isPrime(1000003), "isPrime(1000003)");
+    check(arithmetic::isPrime(2147483647LL), "isPrime(2147483647LL)");
+    check(arithmetic::isPrime(static_cast<signed char>(127)), "isPrime(static_cast<signed char>(127))");
+    check(arithmetic::isPrime(static_cast<unsigned char>(251)), "isPrime(static_cast<unsigned char>(251))");
+    check(arithmetic::isPrime(static_cast<short>(31)), "isPrime(static_cast<short>(31))");
+    check(arithmetic::isPrime(97U), "isPrime(97U)");
+    check(arithmetic::isPrime(97ULL), "isPrime(97ULL)");
+    check(!arithmetic::isPrime(4), "isPrime composite or nonprime: 4");
+    check(!arithmetic::isPrime(6), "isPrime composite or nonprime: 6");
+    check(!arithmetic::isPrime(8), "isPrime composite or nonprime: 8");
+    check(!arithmetic::isPrime(9), "isPrime composite or nonprime: 9");
+    check(!arithmetic::isPrime(15), "isPrime composite or nonprime: 15");
+    check(!arithmetic::isPrime(21), "isPrime composite or nonprime: 21");
+    check(!arithmetic::isPrime(25), "isPrime composite or nonprime: 25");
+    check(!arithmetic::isPrime(49), "isPrime composite or nonprime: 49");
+    check(!arithmetic::isPrime(77), "isPrime composite or nonprime: 77");
+    check(!arithmetic::isPrime(100), "isPrime composite or nonprime: 100");
+    check(!arithmetic::isPrime(-97), "isPrime composite or nonprime: -97");
+    check(!arithmetic::isPrime(-4), "isPrime composite or nonprime: -4");
+    check(!arithmetic::isPrime(-1), "isPrime composite or nonprime: -1");
+    check(!arithmetic::isPrime(0), "isPrime composite or nonprime: 0");
+    check(!arithmetic::isPrime(1), "isPrime composite or nonprime: 1");
+    check(!arithmetic::isPrime(1000000), "isPrime composite or nonprime: 1000000");
+    check(!arithmetic::isPrime(1000006000009LL), "isPrime composite or nonprime: 1000006000009LL");
+    check(!arithmetic::isPrime(std::numeric_limits<int>::min()), "isPrime composite or nonprime: std::numeric_limits<int>::min()");
+    check(!arithmetic::isPrime(std::numeric_limits<unsigned long long>::max() - 1ULL), "isPrime composite or nonprime: std::numeric_limits<unsigned long long>::max() - 1ULL");
+    check(std::is_same_v<decltype(arithmetic::isPrime(7)), bool>, "isPrime return type");
+    {
+        bool reference = true;
+        for (int n = -100; n <= 10000; ++n) {
+            bool expected = n >= 2;
+            if (expected) {
+                for (int d = 2; d < n; ++d) {
+                    if (n % d == 0) { expected = false; break; }
+                }
+            }
+            reference &= arithmetic::isPrime(n) == expected;
+        }
+        check(reference, "isPrime independent reference");
+    }
+    // isEven() — 20 checks
+    check(arithmetic::isEven(0), "isEven(0)");
+    check(!arithmetic::isEven(1), "isEven(1)");
+    check(arithmetic::isEven(2), "isEven(2)");
+    check(!arithmetic::isEven(3), "isEven(3)");
+    check(arithmetic::isEven(100), "isEven(100)");
+    check(!arithmetic::isEven(101), "isEven(101)");
+    check(arithmetic::isEven(1000000), "isEven(1000000)");
+    check(!arithmetic::isEven(1000001), "isEven(1000001)");
+    check(!arithmetic::isEven(-1), "isEven(-1)");
+    check(arithmetic::isEven(-2), "isEven(-2)");
+    check(!arithmetic::isEven(-99), "isEven(-99)");
+    check(arithmetic::isEven(-100), "isEven(-100)");
+    check(arithmetic::isEven(static_cast<short>(20)), "isEven(static_cast<short>(20))");
+    check(!arithmetic::isEven(21U), "isEven(21U)");
+    check(arithmetic::isEven(20ULL), "isEven(20ULL)");
+    check(arithmetic::isEven(std::numeric_limits<int>::min()) == (std::numeric_limits<int>::min() % 2 == 0), "isEven int min");
+    check(arithmetic::isEven(std::numeric_limits<int>::max()) == (std::numeric_limits<int>::max() % 2 == 0), "isEven int max");
+    check(arithmetic::isEven(std::numeric_limits<unsigned long long>::max()) == (std::numeric_limits<unsigned long long>::max() % 2 == 0), "isEven unsigned long long max");
+    check(std::is_same_v<decltype(arithmetic::isEven(2)), bool>, "isEven return type");
+    {
+        bool reference = true;
+        for (int n = -10000; n <= 10000; ++n) {
+            reference &= arithmetic::isEven(n) == ((n / 2) * 2 == n);
+        }
+        check(reference, "isEven parity identities");
+    }
+    // isOdd() — 20 checks
+    check(!arithmetic::isOdd(0), "isOdd(0)");
+    check(arithmetic::isOdd(1), "isOdd(1)");
+    check(!arithmetic::isOdd(2), "isOdd(2)");
+    check(arithmetic::isOdd(3), "isOdd(3)");
+    check(!arithmetic::isOdd(100), "isOdd(100)");
+    check(arithmetic::isOdd(101), "isOdd(101)");
+    check(!arithmetic::isOdd(1000000), "isOdd(1000000)");
+    check(arithmetic::isOdd(1000001), "isOdd(1000001)");
+    check(arithmetic::isOdd(-1), "isOdd(-1)");
+    check(!arithmetic::isOdd(-2), "isOdd(-2)");
+    check(arithmetic::isOdd(-99), "isOdd(-99)");
+    check(!arithmetic::isOdd(-100), "isOdd(-100)");
+    check(arithmetic::isOdd(static_cast<short>(21)), "isOdd(static_cast<short>(21))");
+    check(!arithmetic::isOdd(20U), "isOdd(20U)");
+    check(arithmetic::isOdd(21ULL), "isOdd(21ULL)");
+    check(arithmetic::isOdd(std::numeric_limits<int>::min()) == (std::numeric_limits<int>::min() % 2 != 0), "isOdd int min");
+    check(arithmetic::isOdd(std::numeric_limits<int>::max()) == (std::numeric_limits<int>::max() % 2 != 0), "isOdd int max");
+    check(arithmetic::isOdd(std::numeric_limits<unsigned long long>::max()) == (std::numeric_limits<unsigned long long>::max() % 2 != 0), "isOdd unsigned long long max");
+    check(std::is_same_v<decltype(arithmetic::isOdd(2)), bool>, "isOdd return type");
+    {
+        bool reference = true;
+        for (int n = -10000; n <= 10000; ++n) {
+            reference &= arithmetic::isOdd(n) == ((n / 2) * 2 != n);
+            reference &= arithmetic::isOdd(n) != arithmetic::isEven(n);
+            reference &= arithmetic::isOdd(n) == arithmetic::isEven(n + 1);
+            reference &= arithmetic::isOdd(n) == arithmetic::isOdd(-n);
+        }
+        check(reference, "isOdd parity identities");
+    }
 
     std::cout << "\n--- powers ---\n";
 
@@ -1094,6 +1327,836 @@ int main() {
 
     check(approx(arithmetic::cbrt(-7.5), arithmetic::nth_root(-7.5, 3)),
           "roots: cbrt consistency");
+
+    // -------------------- trunc --------------------
+
+    check(arithmetic::trunc(3.7) == 3.0, "trunc positive");
+    check(arithmetic::trunc(-3.7) == -3.0, "trunc negative");
+    check(arithmetic::trunc(3.0) == 3.0, "trunc positive whole");
+    check(arithmetic::trunc(-3.0) == -3.0, "trunc negative whole");
+    check(arithmetic::trunc(0.0) == 0.0, "trunc zero");
+    check(arithmetic::trunc(0.9) == 0.0, "trunc positive fraction");
+    check(arithmetic::trunc(-0.9) == 0.0, "trunc negative fraction");
+
+    check(arithmetic::trunc(7) == 7, "trunc positive integer");
+    check(arithmetic::trunc(-7) == -7, "trunc negative integer");
+    check(arithmetic::trunc(7u) == 7u, "trunc unsigned integer");
+
+    check(arithmetic::trunc(3.75f) == 3.0f, "trunc float");
+    check(arithmetic::trunc(-3.75L) == -3.0L, "trunc long double");
+
+    check(arithmetic::trunc(1000000000000.75) == 1000000000000.0,
+          "trunc large positive");
+    check(arithmetic::trunc(-1000000000000.75) == -1000000000000.0,
+          "trunc large negative");
+
+    check(arithmetic::trunc(std::numeric_limits<long long>::min()) ==
+              std::numeric_limits<long long>::min(),
+          "trunc minimum signed integer");
+
+    check(arithmetic::trunc(std::numeric_limits<unsigned long long>::max()) ==
+              std::numeric_limits<unsigned long long>::max(),
+          "trunc maximum unsigned integer");
+
+    check(arithmetic::trunc(3.999999) == 3.0, "trunc near upper integer");
+    check(arithmetic::trunc(-3.999999) == -3.0, "trunc near lower integer");
+
+    // -------------------- floor --------------------
+
+    check(arithmetic::floor(3.7) == 3.0, "floor positive");
+    check(arithmetic::floor(-3.7) == -4.0, "floor negative");
+    check(arithmetic::floor(3.0) == 3.0, "floor positive whole");
+    check(arithmetic::floor(-3.0) == -3.0, "floor negative whole");
+    check(arithmetic::floor(0.0) == 0.0, "floor zero");
+
+    check(arithmetic::floor(0.9) == 0.0, "floor positive fraction");
+    check(arithmetic::floor(-0.9) == -1.0, "floor negative fraction");
+
+    check(arithmetic::floor(7) == 7, "floor positive integer");
+    check(arithmetic::floor(-7) == -7, "floor negative integer");
+    check(arithmetic::floor(7u) == 7u, "floor unsigned integer");
+
+    check(arithmetic::floor(3.75f) == 3.0f, "floor float");
+    check(arithmetic::floor(-3.75L) == -4.0L, "floor long double");
+
+    check(arithmetic::floor(1000000000000.75) == 1000000000000.0,
+          "floor large positive");
+    check(arithmetic::floor(-1000000000000.75) == -1000000000001.0,
+          "floor large negative");
+
+    check(arithmetic::floor(-3.000001) == -4.0,
+          "floor immediately below integer");
+
+    // -------------------- ceil --------------------
+
+    check(arithmetic::ceil(3.7) == 4.0, "ceil positive");
+    check(arithmetic::ceil(-3.7) == -3.0, "ceil negative");
+    check(arithmetic::ceil(3.0) == 3.0, "ceil positive whole");
+    check(arithmetic::ceil(-3.0) == -3.0, "ceil negative whole");
+    check(arithmetic::ceil(0.0) == 0.0, "ceil zero");
+
+    check(arithmetic::ceil(0.9) == 1.0, "ceil positive fraction");
+    check(arithmetic::ceil(-0.9) == 0.0, "ceil negative fraction");
+
+    check(arithmetic::ceil(7) == 7, "ceil positive integer");
+    check(arithmetic::ceil(-7) == -7, "ceil negative integer");
+    check(arithmetic::ceil(7u) == 7u, "ceil unsigned integer");
+
+    check(arithmetic::ceil(3.75f) == 4.0f, "ceil float");
+    check(arithmetic::ceil(-3.75L) == -3.0L, "ceil long double");
+
+    check(arithmetic::ceil(1000000000000.75) == 1000000000001.0,
+          "ceil large positive");
+    check(arithmetic::ceil(-1000000000000.75) == -1000000000000.0,
+          "ceil large negative");
+
+    check(arithmetic::ceil(3.000001) == 4.0, "ceil immediately above integer");
+
+    // -------------------- round --------------------
+
+    check(arithmetic::round(3.2) == 3.0, "round positive down");
+    check(arithmetic::round(3.7) == 4.0, "round positive up");
+    check(arithmetic::round(-3.2) == -3.0, "round negative towards zero");
+    check(arithmetic::round(-3.7) == -4.0, "round negative away from zero");
+
+    check(arithmetic::round(3.5) == 4.0, "round positive tie");
+    check(arithmetic::round(-3.5) == -4.0, "round negative tie");
+
+    check(arithmetic::round(0.5) == 1.0, "round positive half");
+    check(arithmetic::round(-0.5) == -1.0, "round negative half");
+
+    check(arithmetic::round(0.7) == 1.0, "round positive subunit");
+    check(arithmetic::round(-0.7) == -1.0, "round negative subunit");
+
+    check(arithmetic::round(0.2) == 0.0, "round small positive");
+    check(arithmetic::round(-0.2) == 0.0, "round small negative");
+
+    check(arithmetic::round(0.0) == 0.0, "round zero");
+    check(arithmetic::round(3.0) == 3.0, "round positive whole");
+    check(arithmetic::round(-3.0) == -3.0, "round negative whole");
+
+    check(arithmetic::round(7) == 7, "round integer");
+    check(arithmetic::round(7u) == 7u, "round unsigned integer");
+
+    check(arithmetic::round(3.5f) == 4.0f, "round float tie");
+    check(arithmetic::round(-3.5L) == -4.0L, "round long double tie");
+
+    check(arithmetic::round(3.499999) == 3.0, "round below tie");
+    check(arithmetic::round(3.500001) == 4.0, "round above tie");
+
+    check(arithmetic::round(-1000000000000.5) == -1000000000001.0,
+          "round large negative tie");
+
+    // -------------------- box --------------------
+
+    check(arithmetic::box(3.7) == 3.0, "box positive");
+    check(arithmetic::box(-3.7) == -4.0, "box negative");
+    check(arithmetic::box(-3.0) == -3.0, "box negative whole");
+    check(arithmetic::box(0.0) == 0.0, "box zero");
+
+    check(arithmetic::box(0.5) == 0.0, "box positive fraction");
+    check(arithmetic::box(-0.5) == -1.0, "box negative fraction");
+
+    check(arithmetic::box(7) == 7, "box integer");
+    check(arithmetic::box(-3.75L) == -4.0L, "box long double");
+
+    // -------------------- frac --------------------
+
+    check(approx(arithmetic::frac(3.75), 0.75), "frac positive");
+    check(approx(arithmetic::frac(-3.75), 0.25), "frac negative");
+
+    check(approx(arithmetic::frac(0.25), 0.25), "frac positive subunit");
+    check(approx(arithmetic::frac(-0.25), 0.75), "frac negative subunit");
+
+    check(arithmetic::frac(3.0) == 0.0, "frac positive whole");
+    check(arithmetic::frac(-3.0) == 0.0, "frac negative whole");
+    check(arithmetic::frac(0.0) == 0.0, "frac zero");
+
+    check(arithmetic::frac(7) == 0, "frac positive integer");
+    check(arithmetic::frac(-7) == 0, "frac negative integer");
+    check(arithmetic::frac(7u) == 0u, "frac unsigned integer");
+
+    check(approx(arithmetic::frac(3.75f), 0.75f), "frac float");
+    check(approx(arithmetic::frac(-3.75L), 0.25L), "frac long double");
+
+    // -------------------- rounding return types --------------------
+
+    check((std::is_same_v<decltype(arithmetic::trunc(3.7f)), float>),
+          "trunc float return type");
+
+    check((std::is_same_v<decltype(arithmetic::trunc(3)), int>),
+          "trunc integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::floor(3.7)), double>),
+          "floor double return type");
+
+    check((std::is_same_v<decltype(arithmetic::floor(3.7L)), long double>),
+          "floor long double return type");
+
+    check((std::is_same_v<decltype(arithmetic::ceil(3.7f)), float>),
+          "ceil float return type");
+
+    check((std::is_same_v<decltype(arithmetic::ceil(3u)), unsigned int>),
+          "ceil unsigned return type");
+
+    check((std::is_same_v<decltype(arithmetic::round(3.7)), double>),
+          "round double return type");
+
+    check((std::is_same_v<decltype(arithmetic::round(3.7L)), long double>),
+          "round long double return type");
+
+    check((std::is_same_v<decltype(arithmetic::box(3.7f)), float>),
+          "box float return type");
+
+    check((std::is_same_v<decltype(arithmetic::box(3)), int>),
+          "box integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::frac(3.7)), double>),
+          "frac double return type");
+
+    check((std::is_same_v<decltype(arithmetic::frac(3)), int>),
+          "frac integer return type");
+
+    // -------------------- rounding exceptions --------------------
+
+    const double rounding_nan = std::numeric_limits<double>::quiet_NaN();
+
+    const double rounding_inf = std::numeric_limits<double>::infinity();
+
+    const double rounding_max = std::numeric_limits<double>::max();
+
+    check_exception<std::domain_error>([&] { arithmetic::trunc(rounding_nan); },
+                                       "trunc NaN");
+
+    check_exception<std::domain_error>([&] { arithmetic::trunc(rounding_inf); },
+                                       "trunc positive infinity");
+
+    check_exception<std::domain_error>(
+        [&] { arithmetic::trunc(-rounding_inf); }, "trunc negative infinity");
+
+    check_exception<std::overflow_error>(
+        [&] { arithmetic::trunc(rounding_max); }, "trunc positive overflow");
+
+    check_exception<std::overflow_error>(
+        [&] { arithmetic::trunc(-rounding_max); }, "trunc negative overflow");
+
+    check_exception<std::domain_error>([&] { arithmetic::floor(rounding_nan); },
+                                       "floor NaN");
+
+    check_exception<std::overflow_error>(
+        [&] { arithmetic::floor(rounding_max); }, "floor overflow");
+
+    check_exception<std::domain_error>([&] { arithmetic::ceil(rounding_inf); },
+                                       "ceil infinity");
+
+    check_exception<std::overflow_error>(
+        [&] { arithmetic::ceil(-rounding_max); }, "ceil overflow");
+
+    check_exception<std::domain_error>([&] { arithmetic::round(rounding_nan); },
+                                       "round NaN");
+
+    check_exception<std::domain_error>([&] { arithmetic::box(-rounding_inf); },
+                                       "box negative infinity");
+
+    check_exception<std::overflow_error>(
+        [&] { arithmetic::frac(rounding_max); }, "frac overflow");
+
+    // -------------------- rounding identities --------------------
+
+    bool rounding_reference_match = true;
+    bool rounding_bounds_valid = true;
+    bool rounding_symmetry_valid = true;
+    bool rounding_frac_valid = true;
+    bool rounding_reconstruction_valid = true;
+    bool rounding_idempotence_valid = true;
+
+    for (int i = -1000; i <= 1000; i++) {
+        double x = static_cast<double>(i) / 8.0;
+
+        double t = arithmetic::trunc(x);
+        double f = arithmetic::floor(x);
+        double c = arithmetic::ceil(x);
+        double r = arithmetic::round(x);
+        double b = arithmetic::box(x);
+        double p = arithmetic::frac(x);
+
+        rounding_reference_match &= t == std::trunc(x) && f == std::floor(x) &&
+                                    c == std::ceil(x) && r == std::round(x) &&
+                                    b == std::floor(x) &&
+                                    approx(p, x - std::floor(x));
+
+        rounding_bounds_valid &= f <= x && x <= c && c - f <= 1.0;
+
+        rounding_symmetry_valid &=
+            arithmetic::floor(-x) == -c && arithmetic::ceil(-x) == -f &&
+            arithmetic::trunc(-x) == -t && arithmetic::round(-x) == -r;
+
+        rounding_frac_valid &= p >= 0.0 && p < 1.0;
+
+        rounding_reconstruction_valid &= approx(f + p, x);
+
+        rounding_idempotence_valid &=
+            arithmetic::trunc(t) == t && arithmetic::floor(f) == f &&
+            arithmetic::ceil(c) == c && arithmetic::round(r) == r &&
+            arithmetic::box(b) == b && arithmetic::frac(p) == p;
+    }
+
+    check(rounding_reference_match, "rounding standard library comparison");
+
+    check(rounding_bounds_valid, "rounding floor and ceil bounds");
+
+    check(rounding_symmetry_valid, "rounding symmetry identities");
+
+    check(rounding_frac_valid, "rounding fractional part range");
+
+    check(rounding_reconstruction_valid, "rounding fractional reconstruction");
+
+    check(rounding_idempotence_valid, "rounding idempotence");
+
+    // -------------------- rounding boundaries --------------------
+
+    const double below_half = std::nextafter(0.5, 0.0);
+    const double above_half = std::nextafter(0.5, 1.0);
+
+    const double below_one = std::nextafter(1.0, 0.0);
+    const double above_one = std::nextafter(1.0, 2.0);
+
+    const double tiny = std::numeric_limits<double>::min();
+
+    // Halfway boundaries: 6
+
+    check(arithmetic::round(below_half) == 0.0,
+          "round immediately below positive half");
+
+    check(arithmetic::round(above_half) == 1.0,
+          "round immediately above positive half");
+
+    check(arithmetic::round(-below_half) == 0.0,
+          "round immediately above negative half");
+
+    check(arithmetic::round(-above_half) == -1.0,
+          "round immediately below negative half");
+
+    check(arithmetic::round(1.5) == 2.0, "round positive odd half");
+
+    check(arithmetic::round(-1.5) == -2.0, "round negative odd half");
+
+    // Integer boundaries: 8
+
+    check(arithmetic::floor(below_one) == 0.0, "floor immediately below one");
+
+    check(arithmetic::floor(above_one) == 1.0, "floor immediately above one");
+
+    check(arithmetic::ceil(below_one) == 1.0, "ceil immediately below one");
+
+    check(arithmetic::ceil(above_one) == 2.0, "ceil immediately above one");
+
+    check(arithmetic::trunc(below_one) == 0.0, "trunc immediately below one");
+
+    check(arithmetic::trunc(above_one) == 1.0, "trunc immediately above one");
+
+    check(arithmetic::floor(-above_one) == -2.0,
+          "floor immediately below negative one");
+
+    check(arithmetic::ceil(-below_one) == 0.0,
+          "ceil immediately above negative one");
+
+    // Very small floating-point values: 8
+
+    check(arithmetic::trunc(tiny) == 0.0, "trunc tiny positive");
+
+    check(arithmetic::trunc(-tiny) == 0.0, "trunc tiny negative");
+
+    check(arithmetic::floor(tiny) == 0.0, "floor tiny positive");
+
+    check(arithmetic::floor(-tiny) == -1.0, "floor tiny negative");
+
+    check(arithmetic::ceil(tiny) == 1.0, "ceil tiny positive");
+
+    check(arithmetic::ceil(-tiny) == 0.0, "ceil tiny negative");
+
+    check(arithmetic::round(tiny) == 0.0, "round tiny positive");
+
+    check(arithmetic::round(-tiny) == 0.0, "round tiny negative");
+
+    // Integral limits: 6
+
+    const auto rounding_ll_min = std::numeric_limits<long long>::min();
+
+    const auto rounding_ull_max =
+        std::numeric_limits<unsigned long long>::max();
+
+    check(arithmetic::floor(rounding_ll_min) == rounding_ll_min,
+          "floor minimum signed integer");
+
+    check(arithmetic::ceil(rounding_ull_max) == rounding_ull_max,
+          "ceil maximum unsigned integer");
+
+    check(arithmetic::round(rounding_ll_min) == rounding_ll_min,
+          "round minimum signed integer");
+
+    check(arithmetic::round(rounding_ull_max) == rounding_ull_max,
+          "round maximum unsigned integer");
+
+    check(arithmetic::box(rounding_ll_min) == rounding_ll_min,
+          "box minimum signed integer");
+
+    check(arithmetic::frac(rounding_ull_max) == 0ULL,
+          "frac maximum unsigned integer");
+
+    // Fractional precision: 2
+
+    check(arithmetic::frac(tiny) == tiny, "frac tiny positive");
+
+    check(arithmetic::frac(-tiny) == 1.0,
+          "frac tiny negative documented precision limitation");
+
+    // -------------------- min --------------------
+
+    // Basic comparisons: 10
+
+    check(arithmetic::min(3, 7) == 3, "min ascending integers");
+
+    check(arithmetic::min(7, 3) == 3, "min descending integers");
+
+    check(arithmetic::min(5, 5) == 5, "min equal integers");
+
+    check(arithmetic::min(-3, -7) == -7, "min negative integers");
+
+    check(arithmetic::min(-7, -3) == -7, "min reversed negative integers");
+
+    check(arithmetic::min(-5, 3) == -5, "min opposite signs");
+
+    check(arithmetic::min(3, -5) == -5, "min reversed opposite signs");
+
+    check(arithmetic::min(0, 5) == 0, "min zero and positive");
+
+    check(arithmetic::min(0, -5) == -5, "min zero and negative");
+
+    check(arithmetic::min(0, 0) == 0, "min both zero");
+
+    // Floating-point comparisons: 6
+
+    check(arithmetic::min(3.5, 7.2) == 3.5, "min double");
+
+    check(arithmetic::min(-3.5, -7.2) == -7.2, "min negative double");
+
+    check(arithmetic::min(3.5f, 7.25f) == 3.5f, "min float");
+
+    check(arithmetic::min(3.5L, 7.25L) == 3.5L, "min long double");
+
+    check(arithmetic::min(3, 2.5) == 2.5, "min mixed integer double");
+
+    check(arithmetic::min(2.5f, 3.0L) == 2.5L, "min mixed float long double");
+
+    // Mixed signed and unsigned: 10
+
+    check(arithmetic::min(-5, 3u) == -5, "min signed negative and unsigned");
+
+    check(arithmetic::min(3u, -5) == -5, "min unsigned and signed negative");
+
+    check(arithmetic::min(5, 3u) == 3, "min signed positive and unsigned");
+
+    check(arithmetic::min(3u, 5) == 3, "min unsigned and signed positive");
+
+    check(arithmetic::min(-1, 0u) == -1,
+          "min signed negative and unsigned zero");
+
+    check(arithmetic::min(0u, -1) == -1,
+          "min unsigned zero and signed negative");
+
+    check(arithmetic::min(0, 5u) == 0, "min signed zero and unsigned");
+
+    check(arithmetic::min(5u, 0) == 0, "min unsigned and signed zero");
+
+    check(arithmetic::min(static_cast<short>(-5),
+                          static_cast<unsigned short>(3)) == -5,
+          "min mixed short types");
+
+    check(arithmetic::min(-5LL, 3u) == -5, "min long long and unsigned int");
+
+    // Numeric limits: 6
+
+    const auto min_int_low = std::numeric_limits<int>::min();
+
+    const auto min_int_high = std::numeric_limits<int>::max();
+
+    const auto min_uint_high = std::numeric_limits<unsigned int>::max();
+
+    check(arithmetic::min(min_int_low, min_int_high) == min_int_low,
+          "min signed integer extremes");
+
+    check(arithmetic::min(min_uint_high, 0u) == 0u,
+          "min unsigned integer extremes");
+
+    check(arithmetic::min(min_int_low, min_uint_high) == min_int_low,
+          "min mixed integer extremes");
+
+    check(arithmetic::min(min_uint_high, min_int_low) == min_int_low,
+          "min reversed mixed integer extremes");
+
+    check(arithmetic::min(min_int_high, min_uint_high) == min_int_high,
+          "min signed and unsigned maximum");
+
+    check(arithmetic::min(std::numeric_limits<double>::lowest(),
+                          std::numeric_limits<double>::max()) ==
+              std::numeric_limits<double>::lowest(),
+          "min floating-point extremes");
+
+    // Return types: 6
+
+    check((std::is_same_v<decltype(arithmetic::min(3, 7)), int>),
+          "min integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::min(3u, 7u)), unsigned int>),
+          "min unsigned return type");
+
+    check((std::is_same_v<decltype(arithmetic::min(3, 7.5)), double>),
+          "min mixed double return type");
+
+    check((std::is_same_v<decltype(arithmetic::min(3.0f, 7.0L)), long double>),
+          "min long double return type");
+
+    check((std::is_same_v<decltype(arithmetic::min(-3, 7u)),
+                          mathlib::common_numeric_type_t<int, unsigned int>>),
+          "min promoted return type");
+
+    check((std::is_signed_v<decltype(arithmetic::min(-3, 7u))>),
+          "min mixed integer signed return type");
+
+    // Mathematical identities: 2
+
+    bool min_commutativity = true;
+    bool min_reference_match = true;
+
+    for (int i = -100; i <= 100; i++) {
+        for (int j = -100; j <= 100; j++) {
+            min_commutativity &= arithmetic::min(i, j) == arithmetic::min(j, i);
+
+            min_reference_match &= arithmetic::min(i, j) == std::min(i, j);
+        }
+    }
+
+    check(min_commutativity, "min commutativity");
+    check(min_reference_match, "min standard library comparison");
+
+    // -------------------- max --------------------
+
+    // Basic comparisons: 10
+
+    check(arithmetic::max(3, 7) == 7, "max ascending integers");
+
+    check(arithmetic::max(7, 3) == 7, "max descending integers");
+
+    check(arithmetic::max(5, 5) == 5, "max equal integers");
+
+    check(arithmetic::max(-3, -7) == -3, "max negative integers");
+
+    check(arithmetic::max(-7, -3) == -3, "max reversed negative integers");
+
+    check(arithmetic::max(-5, 3) == 3, "max opposite signs");
+
+    check(arithmetic::max(3, -5) == 3, "max reversed opposite signs");
+
+    check(arithmetic::max(0, 5) == 5, "max zero and positive");
+
+    check(arithmetic::max(0, -5) == 0, "max zero and negative");
+
+    check(arithmetic::max(0, 0) == 0, "max both zero");
+
+    // Floating-point comparisons: 6
+
+    check(arithmetic::max(3.5, 7.2) == 7.2, "max double");
+
+    check(arithmetic::max(-3.5, -7.2) == -3.5, "max negative double");
+
+    check(arithmetic::max(3.5f, 7.25f) == 7.25f, "max float");
+
+    check(arithmetic::max(3.5L, 7.25L) == 7.25L, "max long double");
+
+    check(arithmetic::max(3, 2.5) == 3.0, "max mixed integer double");
+
+    check(arithmetic::max(2.5f, 3.0L) == 3.0L, "max mixed float long double");
+
+    // Mixed signedness: 10
+
+    check(arithmetic::max(-5, 3u) == 3, "max signed negative and unsigned");
+
+    check(arithmetic::max(3u, -5) == 3, "max unsigned and signed negative");
+
+    check(arithmetic::max(5, 3u) == 5, "max signed positive and unsigned");
+
+    check(arithmetic::max(3u, 5) == 5, "max unsigned and signed positive");
+
+    check(arithmetic::max(-1, 0u) == 0,
+          "max signed negative and unsigned zero");
+
+    check(arithmetic::max(0u, -1) == 0,
+          "max unsigned zero and signed negative");
+
+    check(arithmetic::max(0, 5u) == 5, "max signed zero and unsigned");
+
+    check(arithmetic::max(5u, 0) == 5, "max unsigned and signed zero");
+
+    check(arithmetic::max(static_cast<short>(-5),
+                          static_cast<unsigned short>(3)) == 3,
+          "max mixed short types");
+
+    check(arithmetic::max(-5LL, 3u) == 3, "max long long and unsigned int");
+
+    // Numeric limits: 6
+
+    const auto max_int_low = std::numeric_limits<int>::min();
+
+    const auto max_int_high = std::numeric_limits<int>::max();
+
+    const auto max_uint_high = std::numeric_limits<unsigned int>::max();
+
+    check(arithmetic::max(max_int_low, max_int_high) == max_int_high,
+          "max signed integer extremes");
+
+    check(arithmetic::max(max_uint_high, 0u) == max_uint_high,
+          "max unsigned integer extremes");
+
+    check(arithmetic::max(max_int_low, max_uint_high) == max_uint_high,
+          "max mixed integer extremes");
+
+    check(arithmetic::max(max_uint_high, max_int_low) == max_uint_high,
+          "max reversed mixed integer extremes");
+
+    check(arithmetic::max(max_int_high, max_uint_high) == max_uint_high,
+          "max signed and unsigned maximum");
+
+    check(arithmetic::max(std::numeric_limits<double>::lowest(),
+                          std::numeric_limits<double>::max()) ==
+              std::numeric_limits<double>::max(),
+          "max floating-point extremes");
+
+    // Return types: 6
+
+    check((std::is_same_v<decltype(arithmetic::max(3, 7)), int>),
+          "max integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::max(3u, 7u)), unsigned int>),
+          "max unsigned return type");
+
+    check((std::is_same_v<decltype(arithmetic::max(3, 7.5)), double>),
+          "max mixed double return type");
+
+    check((std::is_same_v<decltype(arithmetic::max(3.0f, 7.0L)), long double>),
+          "max long double return type");
+
+    check((std::is_same_v<decltype(arithmetic::max(-3, 7u)),
+                          mathlib::common_numeric_type_t<int, unsigned int>>),
+          "max promoted return type");
+
+    check((std::is_signed_v<decltype(arithmetic::max(-3, 7u))>),
+          "max mixed integer signed return type");
+
+    // Mathematical identities: 2
+
+    bool max_commutativity = true;
+    bool max_reference_match = true;
+
+    for (int i = -100; i <= 100; i++) {
+        for (int j = -100; j <= 100; j++) {
+            max_commutativity &= arithmetic::max(i, j) == arithmetic::max(j, i);
+
+            max_reference_match &= arithmetic::max(i, j) == std::max(i, j);
+        }
+    }
+
+    check(max_commutativity, "max commutativity");
+    check(max_reference_match, "max standard library comparison");
+
+    // -------------------- clamp --------------------
+
+    // Basic clamping: 12
+
+    check(arithmetic::clamp(5, 0, 10) == 5, "clamp within interval");
+
+    check(arithmetic::clamp(-5, 0, 10) == 0, "clamp below lower bound");
+
+    check(arithmetic::clamp(15, 0, 10) == 10, "clamp above upper bound");
+
+    check(arithmetic::clamp(0, 0, 10) == 0, "clamp exactly lower bound");
+
+    check(arithmetic::clamp(10, 0, 10) == 10, "clamp exactly upper bound");
+
+    check(arithmetic::clamp(-5, -10, -1) == -5, "clamp negative interval");
+
+    check(arithmetic::clamp(-15, -10, -1) == -10,
+          "clamp below negative interval");
+
+    check(arithmetic::clamp(5, -10, -1) == -1, "clamp above negative interval");
+
+    check(arithmetic::clamp(0, -10, 10) == 0, "clamp interval containing zero");
+
+    check(arithmetic::clamp(5, 3, 3) == 3, "clamp equal bounds above");
+
+    check(arithmetic::clamp(1, 3, 3) == 3, "clamp equal bounds below");
+
+    check(arithmetic::clamp(3, 3, 3) == 3, "clamp all equal");
+
+    // Floating-point comparisons: 8
+
+    check(arithmetic::clamp(2.5, 0.0, 5.0) == 2.5,
+          "clamp double within interval");
+
+    check(arithmetic::clamp(-2.5, 0.0, 5.0) == 0.0,
+          "clamp double below interval");
+
+    check(arithmetic::clamp(7.5, 0.0, 5.0) == 5.0,
+          "clamp double above interval");
+
+    check(arithmetic::clamp(2.5f, 0.0f, 5.0f) == 2.5f, "clamp float");
+
+    check(arithmetic::clamp(2.5L, 0.0L, 5.0L) == 2.5L, "clamp long double");
+
+    check(arithmetic::clamp(2.5, 0, 5) == 2.5,
+          "clamp floating value integer bounds");
+
+    check(arithmetic::clamp(7, 0.5, 5.5) == 5.5,
+          "clamp integer value floating bounds");
+
+    check(arithmetic::clamp(2.5f, 0, 5.0L) == 2.5L,
+          "clamp three different numeric types");
+
+    // Mixed signedness: 10
+
+    check(arithmetic::clamp(-5, 0u, 10u) == 0,
+          "clamp negative signed value unsigned bounds");
+
+    check(arithmetic::clamp(5, 0u, 10u) == 5,
+          "clamp positive signed value unsigned bounds");
+
+    check(arithmetic::clamp(15, 0u, 10u) == 10,
+          "clamp signed value above unsigned bounds");
+
+    check(arithmetic::clamp(5u, -10, 10) == 5,
+          "clamp unsigned value signed bounds");
+
+    check(arithmetic::clamp(15u, -10, 10) == 10,
+          "clamp unsigned value above signed bounds");
+
+    check(arithmetic::clamp(0u, -10, -1) == -1,
+          "clamp unsigned value negative interval");
+
+    check(arithmetic::clamp(-5, -10, 10u) == -5, "clamp unsigned upper bound");
+
+    check(arithmetic::clamp(-5, 0u, 10) == 0, "clamp unsigned lower bound");
+
+    check(arithmetic::clamp(5u, -10, 10u) == 5,
+          "clamp mixed signedness bounds");
+
+    check(arithmetic::clamp(static_cast<short>(-5),
+                            static_cast<unsigned short>(0),
+                            static_cast<short>(10)) == 0,
+          "clamp mixed short types");
+
+    // Numeric limits: 6
+
+    const auto clamp_int_min = std::numeric_limits<int>::min();
+
+    const auto clamp_int_max = std::numeric_limits<int>::max();
+
+    const auto clamp_uint_max = std::numeric_limits<unsigned int>::max();
+
+    check(arithmetic::clamp(clamp_int_min, -100, 100) == -100,
+          "clamp minimum signed integer");
+
+    check(arithmetic::clamp(clamp_int_max, -100, 100) == 100,
+          "clamp maximum signed integer");
+
+    check(arithmetic::clamp(clamp_uint_max, 0u, 100u) == 100u,
+          "clamp maximum unsigned integer");
+
+    check(arithmetic::clamp(clamp_int_min, clamp_int_min, clamp_uint_max) ==
+              clamp_int_min,
+          "clamp mixed lower extreme");
+
+    check(arithmetic::clamp(clamp_uint_max, clamp_int_min, clamp_uint_max) ==
+              static_cast<mathlib::common_numeric_type_t<int, unsigned int>>(
+                  clamp_uint_max),
+          "clamp mixed upper extreme");
+
+    check(arithmetic::clamp(std::numeric_limits<double>::max(), -100.0,
+                            100.0) == 100.0,
+          "clamp maximum double");
+
+    // Invalid intervals: 4
+
+    check_exception<std::invalid_argument>([] { arithmetic::clamp(5, 10, 0); },
+                                           "clamp reversed integer bounds");
+
+    check_exception<std::invalid_argument>(
+        [] { arithmetic::clamp(2.5, 5.0, 0.0); },
+        "clamp reversed floating bounds");
+
+    check_exception<std::invalid_argument>(
+        [] { arithmetic::clamp(-5, -1, -10); },
+        "clamp reversed negative bounds");
+
+    check_exception<std::invalid_argument>(
+        [] { arithmetic::clamp(5, 10u, -10); },
+        "clamp reversed mixed signedness bounds");
+
+    // Return types: 6
+
+    check((std::is_same_v<decltype(arithmetic::clamp(5, 0, 10)), int>),
+          "clamp integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(5u, 0u, 10u)),
+                          unsigned int>),
+          "clamp unsigned return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(5.0f, 0, 10)), float>),
+          "clamp float return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(5, 0.0, 10)), double>),
+          "clamp double return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(5.0f, 0.0, 10.0L)),
+                          long double>),
+          "clamp long double return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(-5, 0u, 10u)),
+                          mathlib::common_numeric_type_t<int, unsigned int>>),
+          "clamp promoted return type");
+
+    // Mathematical identities: 4
+
+    bool clamp_reference_match = true;
+    bool clamp_interval_property = true;
+    bool clamp_idempotence = true;
+    bool clamp_identity = true;
+
+    for (int l = -20; l <= 20; l++) {
+        for (int u = l; u <= 20; u++) {
+            for (int x = -50; x <= 50; x++) {
+                const auto result = arithmetic::clamp(x, l, u);
+
+                clamp_reference_match &= result == std::clamp(x, l, u);
+
+                clamp_interval_property &= result >= l && result <= u;
+
+                clamp_idempotence &= arithmetic::clamp(result, l, u) == result;
+
+                clamp_identity &=
+                    result == arithmetic::min(arithmetic::max(x, l), u);
+            }
+        }
+    }
+
+    check(clamp_reference_match, "clamp standard library comparison");
+
+    check(clamp_interval_property, "clamp interval property");
+
+    check(clamp_idempotence, "clamp idempotence");
+
+    check(clamp_identity, "clamp min-max identity");
+
+    
 
     std::cout << "\n--- summary ---\n";
     std::cout << "Passed: " << passed << '\n';

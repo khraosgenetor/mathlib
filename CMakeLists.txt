@@ -24,3 +24,15 @@ target_compile_options(arithmetic_test PRIVATE
 )
 
 add_test(NAME arithmetic_test COMMAND arithmetic_test)
+
+add_executable(core_test tests/core.cpp)
+
+target_link_libraries(core_test PRIVATE mathlib)
+
+target_compile_options(core_test PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+)
+
+add_test(NAME core_test COMMAND core_test)

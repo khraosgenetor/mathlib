@@ -17,15 +17,27 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 `[x]` / ☑ = implemented; `[ ]` / ☐ = pending. implementation does not mean tested or numerically complete.
 
-- [x] initial tests for implemented arithmetic functions (373/373 passed)
+- [x] arithmetic runtime testing (813/813 passed)
+- [x] arithmetic implementation and Doxygen documentation (42/42)
+- [x] core compile-time testing (80/80 passed)
+- [x] core negative compilation testing (3/3 passed)
+- [ ] numeric promotion integration across existing functions
+- [ ] variadic numeric promotion
+- [ ] standardized NaN, infinity, and signed-zero handling
 - [ ] sanitizer testing
+- [ ] cross-platform and cross-compiler testing
 - [ ] comprehensive numerical and edge-case testing
+- [ ] performance and numerical stability benchmarking
 
-implemented functions: 28/342 (8.19%)
+implemented functions: 42/344 (12.21%)
 
-arithmetic implementation: 28/40 (70%)
+arithmetic implementation: 42/42 (100%)
 
-see [LIMITATIONS_ARITHMETIC.md](LIMITATIONS_ARITHMETIC.md) for known limitations and testing details.
+total verified checks: 896/896 (100%)
+
+verification breakdown: 813 arithmetic runtime checks, 80 core compile-time checks, and 3 core negative compilation checks.
+
+see [known limitations](limitations/README.md) for module-specific limitations, testing details, and pending improvements.
 
 ### arithmetic testing status
 
@@ -35,21 +47,21 @@ see [LIMITATIONS_ARITHMETIC.md](LIMITATIONS_ARITHMETIC.md) for known limitations
 | exponential | 7/7 | 123 | 0 |
 | powers | 4/4 | 89 | 0 |
 | roots | 3/3 | 82 | 0 |
-| rounding | 0/4 | — | — |
-| comparison | 0/3 | — | — |
-| integer | 2/7 | 11 | 0 |
-| total | 28/40 | 373 | 0 |
+| rounding | 6/6 | 150 | 0 |
+| comparison | 3/3 | 130 | 0 |
+| integer | 7/7 | 171 | 0 |
+| total | 42/42 | 813 | 0 |
 
 ### modules and submodules
 
-- [ ] arithmetic
+- [x] arithmetic
   - [x] basic
   - [x] exponential
   - [x] powers
   - [x] roots
-  - [ ] rounding
-  - [ ] comparison
-  - [ ] integer
+  - [x] rounding
+  - [x] comparison
+  - [x] integer
 - [ ] algebra
   - [ ] elementary
   - [ ] polynomials
@@ -182,9 +194,9 @@ see [LIMITATIONS_ARITHMETIC.md](LIMITATIONS_ARITHMETIC.md) for known limitations
 | arithmetic | exponential | exponential and logarithmic functions | ☑ |
 | arithmetic | powers | integer and real exponentiation | ☑ |
 | arithmetic | roots | root extraction | ☑ |
-| arithmetic | rounding | rounding and truncation | ☐ |
-| arithmetic | comparison | numeric comparisons | ☐ |
-| arithmetic | integer | integer properties and operations | ☐ |
+| arithmetic | rounding | rounding and truncation | ☑ |
+| arithmetic | comparison | numeric comparisons | ☑ |
+| arithmetic | integer | integer properties and operations | ☑ |
 | algebra | elementary | elementary algebra | ☐ |
 | algebra | polynomials | polynomial operations | ☐ |
 | algebra | equations | equation solving | ☐ |
@@ -324,20 +336,22 @@ table checkboxes are status symbols (edit the markdown to update them).
 | roots | `sqrt()` | square root | ☑ |
 | roots | `cbrt()` | cube root | ☑ |
 | roots | `nth_root()` | nth root | ☑ |
-| rounding | `floor()` | floor calculation | ☐ |
-| rounding | `ceil()` | ceil calculation | ☐ |
-| rounding | `round()` | round calculation | ☐ |
-| rounding | `trunc()` | trunc calculation | ☐ |
-| comparison | `min()` | min calculation | ☐ |
-| comparison | `max()` | max calculation | ☐ |
-| comparison | `clamp()` | clamp calculation | ☐ |
-| integer | `gcd()` | greatest common divisor | ☐ |
-| integer | `lcm()` | least common multiple | ☐ |
+| rounding | `floor()` | floor calculation | ☑ |
+| rounding | `ceil()` | ceil calculation | ☑ |
+| rounding | `round()` | round calculation | ☑ |
+| rounding | `trunc()` | trunc calculation | ☑ |
+| rounding | `box()` | greatest integer function | ☑ |
+| rounding | `frac()` | fractional part | ☑ |
+| comparison | `min()` | min calculation | ☑ |
+| comparison | `max()` | max calculation | ☑ |
+| comparison | `clamp()` | clamp calculation | ☑ |
+| integer | `gcd()` | greatest common divisor | ☑ |
+| integer | `lcm()` | least common multiple | ☑ |
 | integer | `factorial()` | factorial calculation | ☑ |
 | integer | `factorial_d()` | floating-point factorial calculation | ☑ |
-| integer | `is_prime()` | check whether prime | ☐ |
-| integer | `is_even()` | check whether even | ☐ |
-| integer | `is_odd()` | check whether odd | ☐ |
+| integer | `isPrime()` | check whether prime | ☑ |
+| integer | `isEven()` | check whether even | ☑ |
+| integer | `isOdd()` | check whether odd | ☑ |
 
 ### algebra
 
