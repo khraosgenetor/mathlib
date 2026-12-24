@@ -121,7 +121,7 @@ namespace arithmetic {
     }
 
     template <typename V>
-    std::conditional_t<std::is_integral_v<V>, double, V> exp(V a) {
+    std::conditional_t<std::is_integral_v<V>, double, V> exp(V a) { // will re-write this using range reduction to turn this from O(n3) to O(log |k|)
         static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
