@@ -34,9 +34,18 @@ namespace arithmetic {
 
         ReturnType tolerance = std::numeric_limits<ReturnType>::epsilon() * 4;
 
-        ReturnType kln2 = resultEXPSearch.exponent * LN2;
-
+        int k = resultEXPSearch.exponent;
         ReturnType r = a / resultEXPSearch.value;
+
+        constexpr long double SQRT2 = 1.4142135623730950488016887242097L;
+
+        if (r >= SQRT2) {
+            r /= 2;
+            ++k;
+        }
+
+        ReturnType kln2 = k * LN2;
+
         ReturnType y = (r - 1) / (r + 1);
         ReturnType ysq = y * y;
 
