@@ -5,13 +5,16 @@
 #include <type_traits>
 
 #include "mathlib/arithmetic/basic/basic.hpp"
-#include "mathlib/arithmetic/integer/integer.hpp"
 #include "mathlib/arithmetic/powers/powers.hpp"
+#include "mathlib/arithmetic/rounding/rounding.hpp"
 
 namespace arithmetic {
+    constexpr long double LN2 = 0.693147180559945309417232121458L;
+
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> ln(V a) {
-        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
+        static_assert(mathlib::is_numeric_v<V>,
+                      "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -24,47 +27,33 @@ namespace arithmetic {
                 "Logarithm is not defined for non-positive numbers.");
         }
 
-        ReturnType m = static_cast<ReturnType>(a);
-
-        if (m != m || m > std::numeric_limits<ReturnType>::max()) {
-            throw std::domain_error("Expected a finite input.");
-        }
-
-        constexpr long double LN2 = 0.693147180559945309417232121458L;
-
-        int k = 0;
-
-        while (m > 1.5) {
-            m /= 2;
-            k++;
-        }
-
-        while (m < 0.75) {
-            m *= 2;
-            k--;
+        auto resultEXPSearch = exponentSearch(2, a);
+        if (resultEXPSearch.exact) {
+            return resultEXPSearch.exponent * LN2;
         }
 
         ReturnType tolerance = std::numeric_limits<ReturnType>::epsilon() * 4;
 
-        int max_iterations = 1000;
+        ReturnType kln2 = resultEXPSearch.exponent * LN2;
 
-        auto f = [lnInput = m - 1](int i) -> ReturnType {
-            return power(-1, i - 1) * power(lnInput, i) / i;
-        };
+        ReturnType r = a / resultEXPSearch.value;
+        ReturnType y = (r - 1) / (r + 1);
+        ReturnType ysq = y * y;
 
-        ReturnType prev = 0;
-
-        for (int ul = 1; ul <= max_iterations; ul++) {
-            ReturnType out = sigma(1, ul, f);
-
-            if (abs(out - prev) <= tolerance * (1 + abs(out))) {
-                return out + k * static_cast<ReturnType>(LN2);
+        ReturnType sum = y, term = y;
+        int i = 0;
+        while (true) {
+            term *= ysq * ((2 * i) + 1) / ((2 * i) + 3);
+            if (tolerance * abs(sum + term) >= abs(term)) {
+                break;
             }
-
-            prev = out;
+            sum += term;
+            ++i;
         }
 
-        throw std::runtime_error("Logarithmic series failed to converge");
+        ReturnType lnr = 2 * sum;
+        ReturnType out = kln2 + lnr;
+        return out;
     }
 
     template <typename V1, typename V2>
@@ -98,19 +87,18 @@ namespace arithmetic {
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> log2(V a) {
-        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
+        static_assert(mathlib::is_numeric_v<V>,
+                      "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
-        ReturnType out =
-            log(static_cast<ReturnType>(a), static_cast<ReturnType>(2));
-
-        return out;
+        return ln(a) / static_cast<ReturnType>(LN2);
     }
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> log10(V a) {
-        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
+        static_assert(mathlib::is_numeric_v<V>,
+                      "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
@@ -121,49 +109,50 @@ namespace arithmetic {
     }
 
     template <typename V>
-    std::conditional_t<std::is_integral_v<V>, double, V> exp(V a) { // will re-write this using range reduction to turn this from O(n3) to O(log |k|)
-        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
+    std::conditional_t<std::is_integral_v<V>, double, V> exp(V a) {
+        static_assert(mathlib::is_numeric_v<V>,
+                      "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
         ReturnType tolerance = std::numeric_limits<ReturnType>::epsilon() * 4;
 
-        int max_iterations = 1000;
-
-        auto f = [a](int i) -> ReturnType {
-            return power(a, i) / factorial_d(i);
-        };
-
-        ReturnType prev = 1;
-
-        for (int ul = 1; ul <= max_iterations; ul++) {
-            ReturnType out = sigma(0, ul, f);
-
-            if (abs(out - prev) <= tolerance * abs(out)) {
-                return out;
+        if (a == 0) {
+            return 1;
+        } else {
+            int k = round(a / LN2);
+            ReturnType r = a - k * LN2;
+            ReturnType sum = 1, term = 1;
+            int i = 1;
+            while (true) {
+                term *= r / i;
+                if (tolerance * abs(sum + term) >= abs(term)) {
+                    break;
+                }
+                sum += term;
+                ++i;
             }
-
-            prev = out;
+            ReturnType e_r = sum;
+            ReturnType power_k = power(static_cast<ReturnType>(2), k);
+            ReturnType out = power_k * e_r;
+            return out;
         }
-
-        throw std::runtime_error("Exponential series failed to converge");
     }
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> exp2(V a) {
-        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
+        static_assert(mathlib::is_numeric_v<V>,
+                      "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
-        ReturnType out =
-            exp(static_cast<ReturnType>(a) * ln(static_cast<ReturnType>(2)));
-
-        return out;
+        return exp(static_cast<ReturnType>(a) * static_cast<ReturnType>(LN2));
     }
 
     template <typename V>
     std::conditional_t<std::is_integral_v<V>, double, V> exp10(V a) {
-        static_assert(mathlib::is_numeric_v<V>, "Expected a numeric type excluding bool");
+        static_assert(mathlib::is_numeric_v<V>,
+                      "Expected a numeric type excluding bool");
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 

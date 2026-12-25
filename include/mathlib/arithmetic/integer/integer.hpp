@@ -288,106 +288,20 @@ namespace arithmetic {
     bool isPrime(V a);
 
     /**
-     * @brief Determines whether an integer is even.
-     *
-     * Evaluates whether the input is exactly divisible by two
-     * using the built-in remainder operator.
-     *
-     * @tparam V Integral input type, excluding bool.
-     *
-     * @param a Integer to evaluate.
-     *
-     * @return true if the input is even; false otherwise.
-     *
-     * @par Mathematical definition
-     * @f[
-     * \operatorname{isEven}(n)=
-     * \begin{cases}
-     * \mathrm{true}, & n\bmod 2=0,\\
-     * \mathrm{false}, & \text{otherwise}.
-     * \end{cases}
-     * @f]
-     *
-     * Equivalently, an integer is even if:
-     *
-     * @f[
-     * n=2k,\quad k\in\mathbb{Z}
-     * @f]
-     *
-     * @note Zero is classified as even.
-     * @note Supports positive and negative integers.
-     * @note Supports signed and unsigned integral types.
-     * @note Supports the entire representable input range.
-     * @note Does not require absolute magnitude conversion.
-     * @note Uses the built-in remainder operator rather than mod().
-     * @note Does not perform floating-point arithmetic.
-     * @note Does not require loops or recursive evaluation.
-     *
-     * @warning Boolean, floating-point, and other non-integral
-     *          inputs are rejected at compile time.
-     *
-     * @par Complexity
-     * Time complexity: O(1).
-     *
-     * Auxiliary space complexity: O(1).
-     *
-     * @par Examples
-     * @code
-     * arithmetic::isEven(-5);      // false
-     * arithmetic::isEven(-4);      // true
-     * arithmetic::isEven(0);       // true
-     * arithmetic::isEven(1);       // false
-     * arithmetic::isEven(2);       // true
-     * arithmetic::isEven(100);     // true
-     * arithmetic::isEven(100ULL);  // true
-     * @endcode
-     *
-     * @see isOdd()
-     * @see isPrime()
-     */
-    template <typename V>
-    bool isEven(V a);
-
-    /**
      * @brief Determines whether an integer is odd.
      *
-     * Evaluates the logical complement of isEven() to determine
-     * whether the input is not divisible by two.
+     * Uses the built-in remainder operator to determine whether
+     * the input is not divisible by two.
      *
      * @tparam V Integral input type, excluding bool.
-     *
      * @param a Integer to evaluate.
-     *
      * @return true if the input is odd; false otherwise.
-     *
-     * @par Mathematical definition
-     * @f[
-     * \operatorname{isOdd}(n)=
-     * \begin{cases}
-     * \mathrm{true}, & n\bmod 2\neq 0,\\
-     * \mathrm{false}, & \text{otherwise}.
-     * \end{cases}
-     * @f]
-     *
-     * Equivalently, an integer is odd if:
-     *
-     * @f[
-     * n=2k+1,\quad k\in\mathbb{Z}
-     * @f]
-     *
-     * The relationship between the parity predicates is:
-     *
-     * @f[
-     * \operatorname{isOdd}(n)=
-     * \neg\operatorname{isEven}(n)
-     * @f]
      *
      * @note Zero is not classified as odd.
      * @note Supports positive and negative integers.
      * @note Supports signed and unsigned integral types.
      * @note Supports the entire representable input range.
-     * @note Delegates parity evaluation to isEven().
-     * @note Inherits compile-time type validation from isEven().
+     * @note Uses the built-in remainder operator rather than mod().
      * @note Does not require absolute magnitude conversion.
      * @note Does not perform floating-point arithmetic.
      * @note Does not require loops or recursive evaluation.
@@ -396,11 +310,9 @@ namespace arithmetic {
      *          inputs are rejected at compile time.
      *
      * @par Complexity
-     * Time complexity: O(1).
+     * Time: O(1).
+     * Auxiliary space: O(1).
      *
-     * Auxiliary space complexity: O(1).
-     *
-     * @par Examples
      * @code
      * arithmetic::isOdd(-5);     // true
      * arithmetic::isOdd(-4);     // false
@@ -417,6 +329,47 @@ namespace arithmetic {
     template <typename V>
     bool isOdd(V a);
 
+    /**
+     * @brief Determines whether an integer is even.
+     *
+     * Evaluates the logical complement of isOdd() to determine
+     * whether the input is divisible by two.
+     *
+     * @tparam V Integral input type, excluding bool.
+     * @param a Integer to evaluate.
+     * @return true if the input is even; false otherwise.
+     *
+     * @note Zero is classified as even.
+     * @note Supports positive and negative integers.
+     * @note Supports signed and unsigned integral types.
+     * @note Supports the entire representable input range.
+     * @note Delegates parity evaluation to isOdd().
+     * @note Does not require absolute magnitude conversion.
+     * @note Does not perform floating-point arithmetic.
+     * @note Does not require loops or recursive evaluation.
+     *
+     * @warning Boolean, floating-point, and other non-integral
+     *          inputs are rejected at compile time.
+     *
+     * @par Complexity
+     * Time: O(1).
+     * Auxiliary space: O(1).
+     *
+     * @code
+     * arithmetic::isEven(-5);      // false
+     * arithmetic::isEven(-4);      // true
+     * arithmetic::isEven(0);       // true
+     * arithmetic::isEven(1);       // false
+     * arithmetic::isEven(2);       // true
+     * arithmetic::isEven(100);     // true
+     * arithmetic::isEven(100ULL);  // true
+     * @endcode
+     *
+     * @see isOdd()
+     * @see isPrime()
+     */
+    template <typename V>
+    bool isEven(V a);
 
     // Reject bool arguments before they can convert to int.
     template <typename V,

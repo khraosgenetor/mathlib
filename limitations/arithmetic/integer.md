@@ -2,15 +2,15 @@
 
 ## implementation status
 
-| function | implemented | documented | tested |
-|---|---|---|---|
-| `factorial()` | yes | yes | yes |
-| `factorial_d()` | yes | yes | yes |
-| `gcd()` | yes | yes | yes |
-| `lcm()` | yes | yes | yes |
-| `isPrime()` | yes | yes | yes |
-| `isEven()` | yes | yes | yes |
-| `isOdd()` | yes | yes | yes |
+| function        | implemented | documented | tested |
+| --------------- | ----------- | ---------- | ------ |
+| `factorial()`   | yes         | yes        | yes    |
+| `factorial_d()` | yes         | yes        | yes    |
+| `gcd()`         | yes         | yes        | yes    |
+| `lcm()`         | yes         | yes        | yes    |
+| `isPrime()`     | yes         | yes        | yes    |
+| `isEven()`      | yes         | yes        | yes    |
+| `isOdd()`       | yes         | yes        | yes    |
 
 implementation: 7/7 (100%)
 
@@ -165,16 +165,16 @@ for non-zero operands, let m = min(|a|, |b|).
 - worst-case time: O(sqrt(n)).
 - auxiliary space: O(1).
 
-## isEven()
+## isOdd()
 
 ### supported behaviour
 
-- determines whether an integer is divisible by two.
+- determines whether an integer is not divisible by two.
+- uses the built-in remainder operator.
 - supports positive and negative integers.
-- classifies zero as even.
+- classifies zero as not odd.
 - supports signed and unsigned integral types.
 - supports the entire representable input range.
-- uses the built-in remainder operator.
 - returns a boolean value.
 
 ### known limitations
@@ -189,21 +189,21 @@ for non-zero operands, let m = min(|a|, |b|).
 - time: O(1).
 - auxiliary space: O(1).
 
-## isOdd()
+## isEven()
 
 ### supported behaviour
 
-- determines whether an integer is not divisible by two.
-- delegates evaluation to `isEven()`.
+- determines whether an integer is divisible by two.
+- delegates evaluation to `isOdd()` using logical negation.
 - supports positive and negative integers.
-- classifies zero as not odd.
+- classifies zero as even.
 - supports signed and unsigned integral types.
 - supports the entire representable input range.
 - returns a boolean value.
 
 ### known limitations
 
-- inherits input restrictions from `isEven()`.
+- inherits the input restrictions of `isOdd()`.
 - boolean and non-integral inputs are rejected.
 - floating-point values are not accepted, even when mathematically integral.
 - arbitrary-precision integer types are not supported.
@@ -216,16 +216,16 @@ for non-zero operands, let m = min(|a|, |b|).
 
 ## testing coverage
 
-| function | runtime checks | passed |
-|---|---:|---:|
-| `factorial()` | 6 | 6 |
-| `factorial_d()` | 5 | 5 |
-| `gcd()` | 40 | 40 |
-| `lcm()` | 40 | 40 |
-| `isPrime()` | 40 | 40 |
-| `isEven()` | 20 | 20 |
-| `isOdd()` | 20 | 20 |
-| **total** | **171** | **171** |
+| function        | runtime checks |  passed |
+| --------------- | -------------: | ------: |
+| `factorial()`   |              6 |       6 |
+| `factorial_d()` |              5 |       5 |
+| `gcd()`         |             40 |      40 |
+| `lcm()`         |             40 |      40 |
+| `isPrime()`     |             40 |      40 |
+| `isEven()`      |             20 |      20 |
+| `isOdd()`       |             20 |      20 |
+| **total**       |        **171** | **171** |
 
 verification includes:
 
@@ -245,14 +245,14 @@ verification includes:
 
 ### aggregate verification
 
-| test category | input cases |
-|---|---:|
-| GCD identities | 40,401 pairs |
-| LCM identities | 40,401 pairs |
-| primality reference | 10,101 integers |
-| even parity identity | 20,001 integers |
+| test category         |     input cases |
+| --------------------- | --------------: |
+| GCD identities        |    40,401 pairs |
+| LCM identities        |    40,401 pairs |
+| primality reference   | 10,101 integers |
+| even parity identity  | 20,001 integers |
 | odd parity identities | 20,001 integers |
-| **total** | **130,905** |
+| **total**             |     **130,905** |
 
 aggregate verification loops count as individual reported checks rather than counting every evaluated input separately.
 

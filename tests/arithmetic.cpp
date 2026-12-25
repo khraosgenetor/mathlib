@@ -524,7 +524,7 @@ int main() {
     check(arithmetic::power(0, 5) == 0, "power: zero base");
     check(arithmetic::power(0, 0) == 1, "power: zero to zero");
 
-    check_exception<std::domain_error>([] { arithmetic::power(0, -1); },
+    check_exception<std::invalid_argument>([] { arithmetic::power(0, -1); },
                                        "power: invalid domain");
 
     // power: template return types
@@ -781,6 +781,185 @@ int main() {
                  arithmetic::cube(arithmetic::square(2))),
           "powers: square-cube composition");
 
+    // exponentSearch: exponent, calculated power and exact-match status
+    auto check_search = [&](auto base, auto target, int exponent,
+                            auto value, bool exact, const char *name) {
+        const auto result = arithmetic::exponentSearch(base, target);
+        check(result.exponent == exponent &&
+                  result.value == value &&
+                  result.exact == exact,
+              name);
+    };
+
+    check_search(2, 1, 0, 1.0, true, "exponentSearch: unit target");
+    check_search(2, 2, 1, 2.0, true, "exponentSearch: first power");
+    check_search(2, 8, 3, 8.0, true, "exponentSearch: exact refinement");
+    check_search(2, 256, 8, 256.0, true, "exponentSearch: exact doubling");
+    check_search(2, 1000, 9, 512.0, false, "exponentSearch: positive inexact");
+    check_search(3, 80, 3, 27.0, false, "exponentSearch: arbitrary integer base");
+    check_search(10, 1000, 3, 1000.0, true, "exponentSearch: decimal base");
+    check_search(2.5, 7, 2, 6.25, false, "exponentSearch: fractional base");
+    check_search(2, 0.5, -1, 0.5, true, "exponentSearch: negative exact");
+    check_search(2, 0.125, -3, 0.125, true, "exponentSearch: negative exact refinement");
+    check_search(2, 0.2, -3, 0.125, false, "exponentSearch: negative inexact");
+    check_search(4, 0.02, -3, 0.015625, false, "exponentSearch: arbitrary base negative exponent");
+
+    const double search_inf = std::numeric_limits<double>::infinity();
+    const double search_nan = std::numeric_limits<double>::quiet_NaN();
+    const double search_below = std::nextafter(8.0, 0.0);
+    const double search_above = std::nextafter(8.0, search_inf);
+    const double search_max = std::numeric_limits<double>::max();
+    const double search_min = std::numeric_limits<double>::denorm_min();
+
+    check_search(2, search_below, 2, 4.0, false, "exponentSearch: immediately below exact power");
+    check_search(2, search_above, 3, 8.0, false, "exponentSearch: immediately above exact power");
+    check_search(2, search_max, std::ilogb(search_max),
+                 std::ldexp(1.0, std::ilogb(search_max)), false,
+                 "exponentSearch: maximum double");
+    check_search(2, search_min, std::ilogb(search_min), search_min, true,
+                 "exponentSearch: smallest positive double");
+
+    // The search should agree with the library's own power function.
+    // This also detects rounding differences from reciprocal-base evaluation.
+    const double search_decimal_power = arithmetic::power(10, -2);
+    check_search(10, search_decimal_power, -2, search_decimal_power, true,
+                 "exponentSearch: negative decimal power consistency");
+
+    check((std::is_same_v<decltype(arithmetic::exponentSearch(2, 8).value), double>),
+          "exponentSearch: integral return value type");
+    check((std::is_same_v<decltype(arithmetic::exponentSearch(2.0f, 8).value), float>),
+          "exponentSearch: float return value type");
+    check((std::is_same_v<decltype(arithmetic::exponentSearch(2, 8.0L).value), long double>),
+          "exponentSearch: long double return value type");
+    check((std::is_same_v<decltype(arithmetic::exponentSearch(2, 8).exponent), int>),
+          "exponentSearch: exponent return type");
+    check((std::is_same_v<decltype(arithmetic::exponentSearch(2, 8).exact), bool>),
+          "exponentSearch: exact flag return type");
+
+    check_exception<std::invalid_argument>([] { arithmetic::exponentSearch(1, 8); },
+                                           "exponentSearch: unit base");
+    check_exception<std::invalid_argument>([] { arithmetic::exponentSearch(0.5, 8); },
+                                           "exponentSearch: base below one");
+    check_exception<std::invalid_argument>([] { arithmetic::exponentSearch(-2, 8); },
+                                           "exponentSearch: negative base");
+    check_exception<std::invalid_argument>([] { arithmetic::exponentSearch(2, 0); },
+                                           "exponentSearch: zero target");
+    check_exception<std::invalid_argument>([] { arithmetic::exponentSearch(2, -8); },
+                                           "exponentSearch: negative target");
+    check_exception<std::invalid_argument>([&] { arithmetic::exponentSearch(search_inf, 8); },
+                                           "exponentSearch: infinite base");
+    check_exception<std::invalid_argument>([&] { arithmetic::exponentSearch(2, search_nan); },
+                                           "exponentSearch: NaN target");
+    check_exception<std::invalid_argument>([&] { arithmetic::exponentSearch(2, search_inf); },
+                                           "exponentSearch: infinite target");
+
+    bool search_power_identity = true;
+    bool search_interval_identity = true;
+
+    for (int k = -100; k <= 100; ++k) {
+        const double exact_value = std::ldexp(1.0, k);
+        const double inexact_value = std::ldexp(1.5, k);
+        const auto exact_result = arithmetic::exponentSearch(2, exact_value);
+        const auto inexact_result = arithmetic::exponentSearch(2, inexact_value);
+
+        search_power_identity &= exact_result.exponent == k &&
+                                 exact_result.value == exact_value &&
+                                 exact_result.exact;
+
+        search_interval_identity &= inexact_result.exponent == k &&
+                                    inexact_result.value == exact_value &&
+                                    !inexact_result.exact;
+    }
+
+    check(search_power_identity, "exponentSearch: binary exact-power identity");
+    check(search_interval_identity, "exponentSearch: binary interval identity");
+
+    // hdpe: direct floor exponent tests
+    check(arithmetic::hdpe(2, 1) == 0, "hdpe: unit target");
+    check(arithmetic::hdpe(2, 8) == 3, "hdpe: exact positive exponent");
+    check(arithmetic::hdpe(2, 1000) == 9, "hdpe: inexact positive exponent");
+    check(arithmetic::hdpe(2, 0.5) == -1, "hdpe: exact negative exponent");
+    check(arithmetic::hdpe(2, 0.2) == -3, "hdpe: inexact negative exponent");
+    check(arithmetic::hdpe(2, 1.5) == 0, "hdpe: positive target below base");
+    check(arithmetic::hdpe(2, 0.75) == -1, "hdpe: target immediately below one interval");
+    check(arithmetic::hdpe(3, 80) == 3, "hdpe: arbitrary integer base");
+    check(arithmetic::hdpe(2.5, 7) == 2, "hdpe: fractional base");
+    check(arithmetic::hdpe(4, 0.02) == -3, "hdpe: arbitrary base negative exponent");
+    check(arithmetic::hdpe(2, search_below) == 2, "hdpe: immediately below exact power");
+    check(arithmetic::hdpe(2, search_above) == 3, "hdpe: immediately above exact power");
+    check(arithmetic::hdpe(2, search_max) == std::ilogb(search_max),
+          "hdpe: maximum double");
+    check(arithmetic::hdpe(2, search_min) == std::ilogb(search_min),
+          "hdpe: smallest positive double");
+    check(arithmetic::hdpe(10, search_decimal_power) == -2,
+          "hdpe: negative decimal power consistency");
+    check((std::is_same_v<decltype(arithmetic::hdpe(2, 8)), int>),
+          "hdpe: integer return type");
+    check((std::is_same_v<decltype(arithmetic::hdpe(2.0f, 8.0L)), int>),
+          "hdpe: mixed floating return type");
+
+    check_exception<std::invalid_argument>([] { arithmetic::hdpe(1, 8); },
+                                           "hdpe: invalid base");
+    check_exception<std::invalid_argument>([] { arithmetic::hdpe(2, 0); },
+                                           "hdpe: zero target");
+    check_exception<std::invalid_argument>([] { arithmetic::hdpe(2, -8); },
+                                           "hdpe: negative target");
+    check_exception<std::invalid_argument>([&] { arithmetic::hdpe(2, search_inf); },
+                                           "hdpe: infinite target");
+    check_exception<std::invalid_argument>([&] { arithmetic::hdpe(2, search_nan); },
+                                           "hdpe: NaN target");
+
+    bool hdpe_binary_identity = true;
+    for (int k = -100; k <= 100; ++k) {
+        hdpe_binary_identity &= arithmetic::hdpe(2, std::ldexp(1.0, k)) == k;
+        hdpe_binary_identity &= arithmetic::hdpe(2, std::ldexp(1.5, k)) == k;
+    }
+
+    check(hdpe_binary_identity, "hdpe: binary floor exponent identity");
+
+    // lpge: direct ceiling exponent tests
+    check(arithmetic::lpge(2, 1) == 0, "lpge: unit target");
+    check(arithmetic::lpge(2, 8) == 3, "lpge: exact positive exponent");
+    check(arithmetic::lpge(2, 1000) == 10, "lpge: inexact positive exponent");
+    check(arithmetic::lpge(2, 0.5) == -1, "lpge: exact negative exponent");
+    check(arithmetic::lpge(2, 0.2) == -2, "lpge: inexact negative exponent");
+    check(arithmetic::lpge(2, 1.5) == 1, "lpge: positive target below base");
+    check(arithmetic::lpge(2, 0.75) == 0, "lpge: target immediately below one interval");
+    check(arithmetic::lpge(3, 80) == 4, "lpge: arbitrary integer base");
+    check(arithmetic::lpge(2.5, 7) == 3, "lpge: fractional base");
+    check(arithmetic::lpge(4, 0.02) == -2, "lpge: arbitrary base negative exponent");
+    check(arithmetic::lpge(2, search_below) == 3, "lpge: immediately below exact power");
+    check(arithmetic::lpge(2, search_above) == 4, "lpge: immediately above exact power");
+    check(arithmetic::lpge(2, search_max) == std::ilogb(search_max) + 1,
+          "lpge: maximum double");
+    check(arithmetic::lpge(2, search_min) == std::ilogb(search_min),
+          "lpge: smallest positive double");
+    check(arithmetic::lpge(10, search_decimal_power) == -2,
+          "lpge: negative decimal power consistency");
+    check((std::is_same_v<decltype(arithmetic::lpge(2, 8)), int>),
+          "lpge: integer return type");
+    check((std::is_same_v<decltype(arithmetic::lpge(2.0f, 8.0L)), int>),
+          "lpge: mixed floating return type");
+
+    check_exception<std::invalid_argument>([] { arithmetic::lpge(1, 8); },
+                                           "lpge: invalid base");
+    check_exception<std::invalid_argument>([] { arithmetic::lpge(2, 0); },
+                                           "lpge: zero target");
+    check_exception<std::invalid_argument>([] { arithmetic::lpge(2, -8); },
+                                           "lpge: negative target");
+    check_exception<std::invalid_argument>([&] { arithmetic::lpge(2, search_inf); },
+                                           "lpge: infinite target");
+    check_exception<std::invalid_argument>([&] { arithmetic::lpge(2, search_nan); },
+                                           "lpge: NaN target");
+
+    bool lpge_binary_identity = true;
+    for (int k = -100; k <= 100; ++k) {
+        lpge_binary_identity &= arithmetic::lpge(2, std::ldexp(1.0, k)) == k;
+        lpge_binary_identity &= arithmetic::lpge(2, std::ldexp(1.5, k)) == k + 1;
+    }
+
+    check(lpge_binary_identity, "lpge: binary ceiling exponent identity");
+
     std::cout << "\n--- exponential ---\n";
 
     // exp
@@ -854,7 +1033,7 @@ int main() {
     check_exception<std::domain_error>([] { arithmetic::ln(-1); },
                                        "ln: negative");
 
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::ln(std::numeric_limits<double>::infinity()); },
         "ln: positive infinity");
 
@@ -862,7 +1041,7 @@ int main() {
         [] { arithmetic::ln(-std::numeric_limits<double>::infinity()); },
         "ln: negative infinity");
 
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::ln(std::numeric_limits<double>::quiet_NaN()); },
         "ln: NaN");
 
@@ -930,16 +1109,16 @@ int main() {
                                        "log: invalid 2, -1");
     check_exception<std::domain_error>([] { arithmetic::log(2, 1); },
                                        "log: invalid 2, 1");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log(std::numeric_limits<double>::infinity(), 2); },
         "log: invalid std::numeric_limits<double>::infinity(), 2");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log(2, std::numeric_limits<double>::infinity()); },
         "log: invalid 2, std::numeric_limits<double>::infinity()");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log(std::numeric_limits<double>::quiet_NaN(), 2); },
         "log: invalid std::numeric_limits<double>::quiet_NaN(), 2");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log(2, std::numeric_limits<double>::quiet_NaN()); },
         "log: invalid 2, std::numeric_limits<double>::quiet_NaN()");
     check(std::is_same_v<decltype(arithmetic::log(8, 2)), double>,
@@ -976,13 +1155,13 @@ int main() {
                                        "log2: invalid 0");
     check_exception<std::domain_error>([] { arithmetic::log2(-1); },
                                        "log2: invalid -1");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log2(std::numeric_limits<double>::infinity()); },
         "log2: invalid std::numeric_limits<double>::infinity()");
     check_exception<std::domain_error>(
         [] { arithmetic::log2(-std::numeric_limits<double>::infinity()); },
         "log2: invalid -std::numeric_limits<double>::infinity()");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log2(std::numeric_limits<double>::quiet_NaN()); },
         "log2: invalid std::numeric_limits<double>::quiet_NaN()");
 
@@ -1011,13 +1190,13 @@ int main() {
                                        "log10: invalid 0");
     check_exception<std::domain_error>([] { arithmetic::log10(-1); },
                                        "log10: invalid -1");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log10(std::numeric_limits<double>::infinity()); },
         "log10: invalid std::numeric_limits<double>::infinity()");
     check_exception<std::domain_error>(
         [] { arithmetic::log10(-std::numeric_limits<double>::infinity()); },
         "log10: invalid -std::numeric_limits<double>::infinity()");
-    check_exception<std::domain_error>(
+    check_exception<std::invalid_argument>(
         [] { arithmetic::log10(std::numeric_limits<double>::quiet_NaN()); },
         "log10: invalid std::numeric_limits<double>::quiet_NaN()");
 

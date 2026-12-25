@@ -25,7 +25,7 @@ implementation: 7/7 (100%)
 - series convergence does not necessarily guarantee numerical correctness.
 - overflow and underflow are not comprehensively detected.
 - handling of non-finite inputs is not standardized.
-- series evaluations repeatedly recompute previously evaluated terms.
+- rigorous approximation error bounds are not implemented.
 - numerical accuracy across the entire representable input range has not been verified.
 
 ## ln()
@@ -35,40 +35,39 @@ implementation: 7/7 (100%)
 - computes the natural logarithm of a positive real number.
 - returns zero for an input of one.
 - rejects zero and negative inputs with `std::domain_error`.
-- rejects NaN and positive infinity.
+- rejects NaN and positive infinity with `std::invalid_argument` through `exponentSearch()`.
 - integral inputs produce double results.
 - floating-point inputs retain their original type.
-- uses logarithmic range reduction to improve series convergence.
-- reduces the input to a value between 0.75 and 1.5.
-- evaluates the logarithmic Maclaurin series on the reduced input.
-- reconstructs the result using an integer multiple of ln(2).
-- uses a convergence tolerance derived from the machine epsilon of the return type.
-- limits series evaluation to 1000 terms.
-- throws `std::runtime_error` if convergence is not detected within the iteration limit.
+- uses binary range reduction through `exponentSearch()`.
+- reduces the input to r satisfying 1 <= r < 2 under normal numerical conditions.
+- returns early for exact powers of two.
+- evaluates the arctanh Maclaurin series after substituting y = (r - 1) / (r + 1).
+- evaluates successive series terms using a recurrence relation.
+- reconstructs the result using k * ln(2) + ln(r).
+- uses a relative convergence tolerance derived from machine epsilon.
+- avoids repeated power and partial sum calculations.
 
 ### known limitations
 
 - logarithms of non-positive real numbers are not supported.
 - the stored ln(2) constant has finite precision.
-- range reduction introduces floating-point rounding errors.
-- reconstruction may introduce additional rounding errors.
-- convergence is determined by comparing successive partial sums.
-- the convergence criterion is not a rigorous bound on the total approximation error.
-- inputs sufficiently close to one may require additional precision verification.
-- extremely small positive inputs and subnormal values have not been exhaustively tested.
-- previously evaluated series terms are recomputed during successive iterations.
-- inherits relevant limitations from `power()`, `sigma()`, and `abs()`.
-- computational efficiency decreases as the required number of series terms increases.
+- range reduction and reconstruction may introduce rounding errors.
+- inputs extremely close to one from below may experience cancellation error.
+- the convergence criterion is not a rigorous bound on total approximation error.
+- convergence is determined by comparing the next term against the relative tolerance.
+- no explicit maximum iteration count is enforced.
+- non-finite intermediate values are not explicitly checked.
+- extreme positive inputs and subnormal values have not been exhaustively verified.
+- inherits relevant numerical limitations from `exponentSearch()`, `power()` and `abs()`.
 
 ### complexity
 
-- time: O(n³ + k)
-- auxiliary space: O(1)
+- time: O(1 + n + log²(1 + |k|)).
+- auxiliary space: O(1).
 
-where:
+where n represents the number of series terms evaluated and k represents the binary range-reduction exponent.
 
-- n represents the number of logarithmic series terms evaluated.
-- k represents the number of range-reduction operations.
+for fixed floating-point precision, the range reduction bounds the required number of series terms, giving O(1 + log²(1 + |k|)) time.
 
 ## log()
 
@@ -96,13 +95,13 @@ where:
 
 ### complexity
 
-- time: O(p³ + q³ + k₁ + k₂)
+- time: O(1 + p + q + log²(1 + |k₁|) + log²(1 + |k₂|))
 - auxiliary space: O(1)
 
 where:
 
 - p and q represent the series terms evaluated for the argument and base.
-- k₁ and k₂ represent their respective range-reduction operations.
+- k₁ and k₂ represent their respective binary range-reduction exponents.
 
 ## log2()
 
@@ -119,13 +118,13 @@ where:
 - inherits relevant limitations from `log()` and `ln()`.
 - does not use a specialized binary logarithm algorithm.
 - exact results for integer powers of two are not guaranteed.
-- the natural logarithm of the base is recomputed during each call.
+- calls ln(2) rather than directly using the stored ln(2) constant; ln() uses its exact-power early return.
 - floating-point division introduces additional rounding errors.
 - extreme positive inputs require further numerical verification.
 
 ### complexity
 
-- time: O(n³ + k), treating the fixed-base logarithm evaluation as constant
+- time: O(1 + n + log²(1 + |k|)), treating the fixed-base logarithm evaluation as constant.
 - auxiliary space: O(1)
 
 ## log10()
@@ -149,48 +148,49 @@ where:
 
 ### complexity
 
-- time: O(n³ + k), treating the fixed-base logarithm evaluation as constant
+- time: O(1 + n + log²(1 + |k|)), treating the fixed-base logarithm evaluation as constant.
 - auxiliary space: O(1)
 
 ## exp()
 
 ### supported behaviour
 
-- computes the natural exponential function using its Maclaurin series.
-- supports ordinary positive, negative, and zero real inputs.
+- computes the natural exponential function.
+- supports ordinary positive, negative and zero real inputs.
+- returns one for zero.
 - integral inputs produce double results.
 - floating-point inputs retain their original type.
-- evaluates individual series terms using `power()` and `factorial_d()`.
-- evaluates partial sums using `sigma()`.
+- performs binary range reduction using the stored ln(2) constant.
+- calculates the range-reduction exponent using `round()`.
+- reduces the input to approximately [-ln(2)/2, ln(2)/2].
+- evaluates the exponential Maclaurin series using a term recurrence.
+- reconstructs the result using binary exponentiation.
 - uses a relative convergence tolerance derived from machine epsilon.
-- limits series evaluation to a maximum upper summation index of 1000.
-- throws `std::runtime_error` if convergence is not detected within the iteration limit.
+- avoids repeated power, factorial and partial sum calculations during series evaluation.
 
 ### known limitations
 
-- exponential range reduction is not implemented.
 - large positive inputs may cause intermediate or final overflow.
-- large negative inputs may cause severe catastrophic cancellation.
-- alternating series terms for negative inputs may become significantly larger than the final mathematical result.
-- numerical cancellation may produce inaccurate, zero, or negative results for inputs whose mathematical exponential is strictly positive.
-- underflow is not explicitly detected.
-- intermediate powers may overflow even when the corresponding series term would be representable after division by the factorial.
-- NaN and infinity are not explicitly rejected.
-- the current `abs()` implementation may convert NaN to zero during convergence checking.
-- non-finite intermediate values may cause incorrect convergence detection or convergence failure.
-- convergence is based on successive partial sums rather than a rigorous approximation error bound.
-- the relative convergence criterion may become unreliable when the partial sum approaches zero.
-- every iteration recomputes the entire partial sum.
-- each series term independently recomputes its power and factorial.
-- inherits relevant limitations from `power()`, `factorial_d()`, `sigma()`, and `abs()`.
-- the fixed iteration limit does not guarantee convergence for all finite inputs.
+- large negative inputs may cause intermediate or final underflow.
+- the range-reduction exponent must be representable as int.
+- conversion of the range-reduction exponent to int is not comprehensively validated.
+- the intermediate value 2^k may overflow or underflow even when the final result would be representable.
+- scaling through an integral base literal may use double precision instead of the intended floating-point return type.
+- NaN and infinity are not explicitly rejected before range reduction.
+- non-finite intermediate values may cause incorrect convergence detection.
+- the convergence criterion is not a rigorous approximation error bound.
+- no explicit maximum series iteration count is enforced.
+- range reduction reduces cancellation for negative arguments but does not eliminate rounding error.
+- inherits relevant numerical limitations from `power()`, `round()` and `abs()`.
 
 ### complexity
 
-- time: O(n³)
-- auxiliary space: O(1)
+- time: O(1 + n + log(1 + |k|)).
+- auxiliary space: O(1).
 
-n represents the number of series terms evaluated.
+where n represents the number of series terms evaluated and k represents the binary range-reduction exponent.
+
+for fixed floating-point precision, the range reduction bounds the required number of series terms, giving O(1 + log(1 + |k|)) time.
 
 ## exp2()
 
@@ -207,15 +207,15 @@ n represents the number of series terms evaluated.
 - inherits relevant limitations from `exp()` and `ln()`.
 - does not use a specialized binary exponential algorithm.
 - exact results for integral exponents are not guaranteed.
-- ln(2) is evaluated during each call.
+- calls ln(2) rather than directly using the stored ln(2) constant.
 - multiplication by ln(2) introduces rounding errors.
-- negative exponents may suffer from catastrophic cancellation.
+- rounding and intermediate scaling errors may affect negative exponents.
 - intermediate and final overflow or underflow are not comprehensively detected.
 - non-finite input handling is inherited from dependent functions.
 
 ### complexity
 
-- time: O(n³), treating the fixed logarithm evaluation as constant
+- time: O(1 + n + log(1 + |k|)), treating the fixed logarithm evaluation as constant.
 - auxiliary space: O(1)
 
 ## exp10()
@@ -235,13 +235,13 @@ n represents the number of series terms evaluated.
 - exact results for integral exponents are not guaranteed.
 - ln(10) is evaluated during each call.
 - multiplication by ln(10) introduces rounding errors.
-- negative exponents may suffer from catastrophic cancellation.
+- rounding and intermediate scaling errors may affect negative exponents.
 - intermediate and final overflow or underflow are not comprehensively detected.
 - non-finite input handling is inherited from dependent functions.
 
 ### complexity
 
-- time: O(n³), treating the fixed logarithm evaluation as constant
+- time: O(1 + n + log(1 + |k|)), treating the fixed logarithm evaluation as constant.
 - auxiliary space: O(1)
 
 ## testing coverage
@@ -266,18 +266,25 @@ all 123 tests have passed on the current development environment.
 - combined absolute and relative error tolerances may conceal substantial relative errors for results close to zero.
 - extreme negative exponential arguments require additional verification.
 - subnormal inputs and outputs have not been exhaustively tested.
-- convergence failure and non-finite intermediate behaviour require additional testing.
+- non-finite intermediate behaviour and convergence safeguards require additional testing.
+- exact-power detection and range-reduction boundaries require additional testing.
 - maximum approximation errors have not been comprehensively measured.
 
 ## pending improvements
 
 - [ ] integrate core numeric promotion
 - [x] enforce numeric input restrictions (including exclusion of bool)
-- [ ] implement exponential range reduction
-- [ ] improve negative exponential argument stability
-- [ ] eliminate unnecessary partial sum recomputation
-- [ ] evaluate incremental series term calculation
+- [x] implement logarithmic range reduction
+- [x] implement exponential range reduction
+- [x] implement exact-power early returns for logarithms
+- [x] replace the ordinary logarithmic series with the arctanh series
+- [x] reduce cancellation for negative exponential arguments through range reduction
+- [x] eliminate unnecessary partial sum recomputation
+- [x] implement incremental series term calculation
 - [ ] improve convergence detection
+- [ ] enforce a maximum iteration count
+- [ ] validate the range-reduction exponent before conversion to int
+- [ ] optimize exponent search through reuse of calculated powers
 - [ ] implement rigorous approximation error bounds
 - [ ] detect non-finite intermediate results
 - [ ] implement overflow and underflow detection
@@ -288,6 +295,7 @@ all 123 tests have passed on the current development environment.
 - [ ] expand extreme input testing
 - [ ] expand relative error testing near zero
 - [ ] verify standalone header compilation
+- [ ] verify circular header dependency handling
 - [ ] perform sanitizer testing
 - [ ] perform cross-platform testing
 - [ ] benchmark numerical accuracy and computational performance
