@@ -28,38 +28,44 @@ namespace arithmetic {
             if (b < 0) {
                 throw std::invalid_argument(
                     "Zero can not be raised to a negative power!");
-            } else {
-                return 0;
             }
-        } else {
-            if (b > 0) {
-                ReturnType base = a;
-                ReturnType product = 1;
-                while (b != 0) {
-                    if (isOdd(b)) {
-                        product *= base;
-                        b -= 1;
-                    } else {
-                        base *= base;
-                        b /= 2;
-                    }
+            return 0;
+        }
+
+        using Limits = std::numeric_limits<ReturnType>;
+        ReturnType base = a;
+        ReturnType product = 1;
+        bool multiply = b > 0;
+
+        while (b != 0) {
+            if (isOdd(b)) {
+                if (multiply) {
+                    product *= base;
+                } else {
+                    product /= base;
                 }
-                return product;
+                // Move toward zero without negating INT_MIN.
+                b += b > 0 ? -1 : 1;
             } else {
-                ReturnType base = a;
-                ReturnType product = 1;
-                while (b != 0) {
-                    if (isOdd(b)) {
-                        product /= base;
-                        b += 1;
-                    } else {
-                        base *= base;
-                        b /= 2;
+                if (!multiply) {
+                    ReturnType magnitude = base < 0 ? -base : base;
+
+                    // Preserve ordinary division rounding. Switch to the
+                    // reciprocal only if squaring risks leaving the normal
+                    // floating-point range.
+                    if ((magnitude > 1 &&
+                         magnitude >= Limits::max() / magnitude) ||
+                        (magnitude > 0 && magnitude < 1 &&
+                         magnitude <= Limits::min() / magnitude)) {
+                        base = ReturnType{1} / base;
+                        multiply = true;
                     }
                 }
-                return product;
+                base *= base;
+                b /= 2;
             }
         }
+        return product;
     }
 
     template <typename V1, typename V2>
@@ -117,13 +123,20 @@ namespace arithmetic {
             return power(base, integerExponent);
         }
 
-        if (exponent < 0) {
-            return static_cast<ReturnType>(1) / power_d(base, -exponent);
+        // Evaluate the signed exponent directly, rather than forming a
+        // potentially overflowing or underflowing reciprocal denominator.
+        ReturnType logarithm = ln(base);
+        ReturnType magnitude = logarithm < 0 ? -logarithm : logarithm;
+
+        if (magnitude > 1 &&
+            (exponent >= max / magnitude || exponent <= -max / magnitude)) {
+            if ((exponent > 0) == (logarithm > 0)) {
+                return std::numeric_limits<ReturnType>::infinity();
+            }
+            return 0;
         }
 
-        ReturnType out = exp(exponent * ln(base));
-
-        return out;
+        return exp(exponent * logarithm);
     }
 
     template <typename V>

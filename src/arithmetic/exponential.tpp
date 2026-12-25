@@ -49,20 +49,23 @@ namespace arithmetic {
         ReturnType y = (r - 1) / (r + 1);
         ReturnType ysq = y * y;
 
+        constexpr ReturnType max = std::numeric_limits<ReturnType>::max();
+        constexpr int maxIterations = 1000;
         ReturnType sum = y, term = y;
-        int i = 0;
-        while (true) {
+
+        for (int i = 0; i < maxIterations; ++i) {
             term *= ysq * ((2 * i) + 1) / ((2 * i) + 3);
-            if (tolerance * abs(sum + term) >= abs(term)) {
-                break;
+            ReturnType next = sum + term;
+            if (!(term >= -max && term <= max && next >= -max && next <= max)) {
+                throw std::runtime_error("Non-finite logarithmic series");
             }
-            sum += term;
-            ++i;
+            if (tolerance * abs(next) >= abs(term)) {
+                return kln2 + 2 * sum;
+            }
+            sum = next;
         }
 
-        ReturnType lnr = 2 * sum;
-        ReturnType out = kln2 + lnr;
-        return out;
+        throw std::runtime_error("Logarithmic series failed to converge");
     }
 
     template <typename V1, typename V2>
@@ -124,28 +127,61 @@ namespace arithmetic {
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
-        ReturnType tolerance = std::numeric_limits<ReturnType>::epsilon() * 4;
+        using Limits = std::numeric_limits<ReturnType>;
+        long double x = static_cast<long double>(a);
+        constexpr ReturnType max = Limits::max();
 
-        if (a == 0) {
-            return 1;
-        } else {
-            int k = round(a / LN2);
-            ReturnType r = a - k * LN2;
-            ReturnType sum = 1, term = 1;
-            int i = 1;
-            while (true) {
-                term *= r / i;
-                if (tolerance * abs(sum + term) >= abs(term)) {
-                    break;
-                }
-                sum += term;
-                ++i;
-            }
-            ReturnType e_r = sum;
-            ReturnType power_k = power(static_cast<ReturnType>(2), k);
-            ReturnType out = power_k * e_r;
-            return out;
+        if (!(x >= -static_cast<long double>(max) && x <= max)) {
+            throw std::domain_error("Expected a finite exponent");
         }
+        if (x == 0) {
+            return 1;
+        }
+
+        // Conservative binary floating-point bounds. Handle inputs whose
+        // result is clearly outside the range before calculating k.
+        if constexpr (Limits::radix == 2) {
+            if (x > (static_cast<long double>(Limits::max_exponent) + 1) * LN2) {
+                return Limits::infinity();
+            }
+            if (x < (static_cast<long double>(Limits::min_exponent) -
+                     Limits::digits - 1) * LN2) {
+                return 0;
+            }
+        }
+
+        long double quotient = x / LN2;
+        if (!(quotient >= std::numeric_limits<int>::min() &&
+              quotient <= std::numeric_limits<int>::max())) {
+            throw std::overflow_error("Range-reduction exponent out of range");
+        }
+        int k = static_cast<int>(round(quotient));
+        ReturnType r = x - k * LN2;
+        ReturnType tolerance = Limits::epsilon() * 4;
+        constexpr int maxIterations = 1000;
+        ReturnType sum = 1, term = 1;
+
+        for (int i = 1; i <= maxIterations; ++i) {
+            term *= r / i;
+            ReturnType next = sum + term;
+            if (!(term >= -max && term <= max && next >= -max && next <= max)) {
+                throw std::runtime_error("Non-finite exponential series");
+            }
+            if (tolerance * abs(next) >= abs(term)) {
+                ReturnType two = 2;
+                // Split only near the scaling boundaries to avoid losing a
+                // representable result to intermediate overflow/underflow.
+                if (k >= Limits::max_exponent || k < Limits::min_exponent - 1) {
+                    int k1 = k / 2;
+                    int k2 = k - k1;
+                    return (sum * power(two, k1)) * power(two, k2);
+                }
+                return sum * power(two, k);
+            }
+            sum = next;
+        }
+
+        throw std::runtime_error("Exponential series failed to converge");
     }
 
     template <typename V>
@@ -165,9 +201,20 @@ namespace arithmetic {
 
         using ReturnType = std::conditional_t<std::is_integral_v<V>, double, V>;
 
-        ReturnType out =
-            exp(static_cast<ReturnType>(a) * ln(static_cast<ReturnType>(10)));
+        using Limits = std::numeric_limits<ReturnType>;
+        ReturnType exponent = static_cast<ReturnType>(a);
+        constexpr ReturnType max = Limits::max();
+        if (!(exponent >= -max && exponent <= max)) {
+            throw std::domain_error("Expected a finite exponent");
+        }
 
-        return out;
+        ReturnType ln10 = ln(static_cast<ReturnType>(10));
+        if (exponent >= max / ln10) {
+            return Limits::infinity();
+        }
+        if (exponent <= -max / ln10) {
+            return 0;
+        }
+        return exp(exponent * ln10);
     }
 }

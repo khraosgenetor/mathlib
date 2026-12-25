@@ -17,14 +17,15 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 `[x]` / ☑ = implemented; `[ ]` / ☐ = pending. implementation does not mean tested or numerically complete.
 
-- [x] arithmetic runtime testing (891/891 passed)
+- [x] arithmetic runtime testing (931/931 passed)
 - [x] arithmetic implementation and Doxygen documentation (45/45)
 - [x] core compile-time testing (80/80 passed)
 - [x] core negative compilation testing (3/3 passed)
 - [ ] numeric promotion integration across existing functions
 - [ ] variadic numeric promotion
 - [ ] standardized NaN, infinity, and signed-zero handling
-- [ ] sanitizer testing
+- [x] arithmetic undefined-behaviour and float-cast-overflow sanitizer testing on GCC
+- [ ] additional sanitizer testing
 - [ ] cross-platform and cross-compiler testing
 - [ ] comprehensive numerical and edge-case testing
 - [ ] performance and numerical stability benchmarking
@@ -35,11 +36,11 @@ arithmetic implementation: 45/45 (100%)
 
 the arithmetic implementation count includes 44 user-facing functions and the shared `exponentSearch()` helper.
 
-total verified checks: 974/974 (100%)
+total verified checks: 1014/1014 (100%)
 
-verification breakdown: 891 arithmetic runtime checks, 80 core compile-time checks, and 3 core negative compilation checks.
+verification breakdown: 931 arithmetic runtime checks, 80 core compile-time checks, and 3 core negative compilation checks.
 
-verification figures reflect the latest reported results for each test category; the core checks were not independently rerun after the arithmetic changes.
+verification figures reflect checks rerun using GCC in c++17 mode, including the 40 numerical-stability regression checks. the arithmetic suite also passes undefined-behaviour and float-cast-overflow sanitizer checks. cross-platform and additional sanitizer testing remain pending.
 
 see [known limitations](limitations/README.md) for module-specific limitations, testing details, and pending improvements.
 
@@ -48,13 +49,13 @@ see [known limitations](limitations/README.md) for module-specific limitations, 
 | submodule | implemented | tests passed | tests failed |
 | --- | ---: | ---: | ---: |
 | basic | 12/12 | 68 | 0 |
-| exponential | 7/7 | 123 | 0 |
-| powers | 7/7 | 167 | 0 |
+| exponential | 7/7 | 147 | 0 |
+| powers | 7/7 | 183 | 0 |
 | roots | 3/3 | 82 | 0 |
 | rounding | 6/6 | 150 | 0 |
 | comparison | 3/3 | 130 | 0 |
 | integer | 7/7 | 171 | 0 |
-| total | 45/45 | 891 | 0 |
+| total | 45/45 | 931 | 0 |
 
 ### modules and submodules
 

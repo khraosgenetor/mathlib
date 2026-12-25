@@ -40,6 +40,7 @@ the total includes the shared `exponentSearch()` helper and six user-facing powe
 - floating-point base types retain their original type.
 - uses binary exponentiation through repeated squaring.
 - handles negative integer exponents without negating the exponent.
+- preserves direct division for ordinary negative exponents and switches to reciprocal scaling when squaring would risk leaving the normal range.
 
 ### known limitations
 
@@ -49,8 +50,8 @@ the total includes the shared `exponentSearch()` helper and six user-facing powe
 - out-of-range exponent conversions are not explicitly validated.
 - integral bases may lose precision when converted to double.
 - floating-point rounding errors may accumulate.
-- intermediate squared bases may overflow for large negative exponents even when the final reciprocal would be representable.
-- floating-point overflow and underflow are not detected.
+- the reciprocal-scaling fallback addresses premature overflow and loss of precision from subnormal squared denominators; rounding at representation boundaries is still possible.
+- final floating-point overflow and underflow are not comprehensively detected.
 - NaN and infinity are not explicitly rejected.
 - boolean bases and exponents are rejected at compile time.
 - exact integer results are not guaranteed even when the mathematical result is integral.
@@ -88,9 +89,8 @@ n represents the integer exponent.
 - sufficiently large integer exponents may lose parity information after floating-point conversion.
 - mixed numeric types may lose precision during promotion.
 - positive-base exponentiation depends on the numerical accuracy of the logarithmic and exponential implementations.
-- negative exponents for positive bases are evaluated using reciprocal exponentiation.
-- intermediate exponentiation may overflow even when the final reciprocal is representable.
-- intermediate exponentiation may underflow and affect reciprocal computation.
+- positive bases now use exp(b * ln(a)) for both signs of b, avoiding the overflowing or underflowing reciprocal denominator.
+- very large logarithmic products are checked before multiplication; final overflow and underflow remain possible.
 - large logarithmic arguments may cause numerical instability or exceed the supported exponential range.
 - overflow and underflow of intermediate calculations are not comprehensively detected.
 - results near mathematical domain boundaries require additional verification.
@@ -249,19 +249,19 @@ k represents the resulting exponent. both search phases require logarithmically 
 
 | function or category | passing tests |
 |---|---:|
-| `power()` | 17 |
-| `power_d()` | 40 |
+| `power()` | 26 |
+| `power_d()` | 47 |
 | `square()` | 14 |
 | `cube()` | 14 |
 | mathematical identities | 4 |
 | `exponentSearch()` | 32 |
 | `hdpe()` | 23 |
 | `lpge()` | 23 |
-| **total** | **167** |
+| **total** | **183** |
 
-all 167 tests have passed on the current development environment.
+all 183 tests have passed on the current development environment.
 
-verification of exponent search includes exact and non-exact powers, negative exponents, fractional bases, numerical boundaries, invalid inputs, return types and binary exponent identities. dedicated regression checks cover consistency with negative decimal powers.
+verification of exponent search includes exact and non-exact powers, negative exponents, fractional bases, numerical boundaries, invalid inputs, return types and binary exponent identities. dedicated regression checks cover consistency with negative decimal powers. 16 additional tests cover signed exponent limits, near-boundary reciprocal powers, subnormal results and very large finite real exponents.
 
 ## pending improvements
 
@@ -278,13 +278,13 @@ verification of exponent search includes exact and non-exact powers, negative ex
 - [ ] implement overflow and underflow detection
 - [ ] improve large integer precision preservation
 - [ ] improve exponent parity preservation
-- [ ] improve negative-exponent numerical stability
+- [x] improve negative-exponent numerical stability using guarded reciprocal scaling and signed logarithmic products
 - [ ] standardize NaN, infinity and signed-zero handling
 - [ ] expand mathematical domain boundary testing
 - [ ] expand floating-point accuracy testing
-- [ ] verify standalone header compilation
-- [ ] verify circular header dependency handling
-- [ ] perform sanitizer testing
+- [x] verify standalone powers/exponential header compilation on GCC
+- [x] run the arithmetic suite with undefined-behaviour and float-cast-overflow sanitizers on GCC
+- [ ] perform additional sanitizer testing
 - [ ] perform cross-platform testing
 - [ ] benchmark computational performance
 

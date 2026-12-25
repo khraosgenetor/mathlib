@@ -37,9 +37,9 @@ namespace arithmetic {
      * @note Returns 1 when b == 0, including when a == 0.
      * @note Uses binary exponentiation through repeated squaring.
      *
-     * @warning Arithmetic overflow and underflow are not checked.
-     * @warning Intermediate overflow may occur for large negative
-     *          exponents when calculating squared bases.
+     * @note Negative exponents use ordinary division until squaring
+     *       risks leaving the normal range, then use reciprocal scaling.
+     * @warning Final overflow and underflow remain possible.
      * @warning Floating-point rounding errors may accumulate.
      * @warning Non-finite bases are not explicitly handled.
      * @warning Large integral bases may lose precision when
@@ -85,6 +85,10 @@ namespace arithmetic {
      * @throws std::domain_error If a is negative and b is non-integral.
      * @throws std::domain_error If a is negative and b is outside
      *         the supported integer exponent range.
+     * @throws std::overflow_error If an underlying range-reduction exponent
+     *         is unsupported.
+     * @throws std::runtime_error If an underlying series fails to converge
+     *         or produces non-finite intermediates.
      *
      * @note Only arithmetic operand types excluding bool are accepted.
      * @note Integral common types return double.
@@ -95,18 +99,13 @@ namespace arithmetic {
      *       strictly between INT_MIN and INT_MAX.
      * @note Returns 1 when b == 0 for finite bases, including a == 0.
      * @note Uses the identity a^b = exp(b * ln(a)) for positive
-     *       bases and positive exponents.
-     * @note Uses reciprocal exponentiation for negative exponents
-     *       with positive bases.
+     *       bases and either sign of exponent.
      * @note Delegates negative-base calculations to power().
      * @note Converts both operands to the deduced return type
      *       before performing calculations.
      *
-     * @warning Inherits the numerical limitations and preconditions
-     *          of exp(), ln(), and power().
-     * @warning Arithmetic overflow and underflow are not checked.
-     * @warning Reciprocal exponentiation may cause intermediate
-     *          overflow for large negative exponents.
+     * @warning Inherits the numerical limitations of exp(), ln(), and power().
+     * @warning Final overflow and underflow remain possible.
      * @warning Floating-point rounding errors may accumulate.
      * @warning Conversion to the common return type may cause
      *          precision loss, including loss of exponent parity.

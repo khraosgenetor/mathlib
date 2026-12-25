@@ -52,9 +52,9 @@ namespace arithmetic {
      * - long double: long double.
      *
      * @par Complexity
-     * Time: O(p^3 + q^3 + k), where p and q are the
-     * exponential and logarithmic series iteration counts,
-     * and k is the number of logarithmic range-reduction steps.
+     * Time: O(1 + p + q + log^2(1 + |kl|) + log(1 + |ke|)),
+     * where p and q are the logarithmic and exponential series
+     * iteration counts, and kl and ke are their range-reduction exponents.
      * Auxiliary space: O(1).
      *
      * @code
@@ -111,9 +111,9 @@ namespace arithmetic {
      * - long double: long double.
      *
      * @par Complexity
-     * Time: O(p^3 + q^3 + k), where p and q are the
-     * exponential and logarithmic series iteration counts,
-     * and k is the number of logarithmic range-reduction steps.
+     * Time: O(1 + p + q + log^2(1 + |kl|) + log(1 + |ke|)),
+     * where p and q are the logarithmic and exponential series
+     * iteration counts, and kl and ke are their range-reduction exponents.
      * Auxiliary space: O(1).
      *
      * @code
@@ -167,9 +167,9 @@ namespace arithmetic {
      * - long double: long double.
      *
      * @par Complexity
-     * Time: O(p^3 + q^3 + k), where p and q are the
-     * exponential and logarithmic series iteration counts,
-     * and k is the number of logarithmic range-reduction steps.
+     * Time: O(1 + p + q + log^2(1 + |kl|) + log(1 + |ke|)),
+     * where p and q are the logarithmic and exponential series
+     * iteration counts, and kl and ke are their range-reduction exponents.
      * Auxiliary space: O(1).
      *
      * @code

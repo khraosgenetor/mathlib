@@ -53,7 +53,7 @@ implementation: 3/3 (100%)
 - exact roots of perfect integer powers are not guaranteed.
 - integral radicands may lose precision before exponentiation.
 - inherits numerical cancellation and convergence limitations from `power_d()`, `exp()`, and `ln()`.
-- negative root indices may encounter intermediate overflow or underflow during reciprocal exponentiation.
+- negative root indices use the signed reciprocal index directly through `power_d()`; final overflow or underflow remains possible.
 - extreme radicands and root indices have not been exhaustively tested.
 - non-finite radicands are rejected indirectly through `power_d()`.
 - exceptions from dependent exponentiation and logarithmic functions may propagate to the caller.
@@ -62,14 +62,14 @@ implementation: 3/3 (100%)
 
 ### complexity
 
-- time: O(p³ + q³ + k)
+- time: O(1 + p + q + log²(1 + |k₁|) + log(1 + |k₂|))
 - auxiliary space: O(1)
 
 where:
 
 - p represents the number of logarithmic series terms evaluated.
 - q represents the number of exponential series terms evaluated.
-- k represents the number of logarithmic range-reduction operations.
+- k₁ and k₂ represent the logarithmic and exponential range-reduction exponents.
 
 special cases may terminate in constant time.
 
@@ -93,7 +93,7 @@ special cases may terminate in constant time.
 - newton-raphson iteration and binary root algorithms are not implemented.
 - exact results for perfect squares are not guaranteed.
 - integral inputs may lose precision during conversion to double.
-- numerical accuracy for very small positive inputs may be affected by exponential cancellation.
+- numerical accuracy for very small positive inputs remains subject to rounding and underflow.
 - non-negativity of the computed result is not independently enforced after exponentiation.
 - extreme positive inputs and subnormal values require additional verification.
 - non-finite input handling is inherited from dependent functions.
@@ -101,7 +101,7 @@ special cases may terminate in constant time.
 
 ### complexity
 
-- time: O(p³ + q³ + k)
+- time: O(1 + p + q + log²(1 + |k₁|) + log(1 + |k₂|))
 - auxiliary space: O(1)
 
 the complexity is inherited from `nth_root()`.
@@ -127,7 +127,7 @@ the complexity is inherited from `nth_root()`.
 - approximation of the reciprocal exponent may introduce additional numerical errors.
 - exact results for perfect cubes are not guaranteed.
 - integral inputs may lose precision during conversion to double.
-- numerical accuracy for very small non-zero inputs may be affected by exponential cancellation.
+- numerical accuracy for very small non-zero inputs remains subject to rounding and underflow.
 - sign correctness depends on the accuracy of the underlying exponentiation result.
 - extreme positive and negative inputs require additional verification.
 - non-finite input handling is inherited from dependent functions.
@@ -135,7 +135,7 @@ the complexity is inherited from `nth_root()`.
 
 ### complexity
 
-- time: O(p³ + q³ + k)
+- time: O(1 + p + q + log²(1 + |k₁|) + log(1 + |k₂|))
 - auxiliary space: O(1)
 
 the complexity is inherited from `nth_root()`.

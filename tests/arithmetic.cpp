@@ -26,6 +26,19 @@ bool approx(long double a, long double b, long double tolerance = 1e-12L) {
     return std::fabs(a - b) <= tolerance * (1 + std::fabs(b));
 }
 
+// Unlike approx(), this does not use a unit-sized absolute tolerance.
+// A premature zero must fail when the reference result is nonzero.
+bool approx_relative(long double a, long double b,
+                     long double tolerance = 1e-12L) {
+    if (a == b) {
+        return true;
+    }
+    if (!std::isfinite(a) || !std::isfinite(b) || b == 0) {
+        return false;
+    }
+    return std::fabs((a - b) / b) <= tolerance;
+}
+
 template <typename Exception, typename Func>
 void check_exception(Func f, const char *name) {
     try {
@@ -553,6 +566,37 @@ int main() {
     check(approx(arithmetic::power(-2, -4), 0.0625),
           "power: negative base negative even exponent");
 
+    // power: representable results near floating-point range boundaries
+    constexpr int double_subnormal_exponent =
+        std::numeric_limits<double>::min_exponent -
+        std::numeric_limits<double>::digits;
+    constexpr int double_scaling_exponent =
+        -std::numeric_limits<double>::max_exponent;
+    check(arithmetic::power(2.0, double_scaling_exponent) ==
+              std::ldexp(1.0, double_scaling_exponent),
+          "power: negative exponent with representable reciprocal");
+    check(arithmetic::power(2.0, double_subnormal_exponent) ==
+              std::numeric_limits<double>::denorm_min(),
+          "power: minimum subnormal double");
+    check(arithmetic::power(2.0, double_subnormal_exponent - 1) == 0,
+          "power: genuine underflow below minimum subnormal");
+    check(arithmetic::power(2.0f, -std::numeric_limits<float>::max_exponent) ==
+              std::ldexp(1.0f, -std::numeric_limits<float>::max_exponent),
+          "power: float reciprocal boundary");
+    check(arithmetic::power(2.0L, -std::numeric_limits<long double>::max_exponent) ==
+              std::ldexp(1.0L, -std::numeric_limits<long double>::max_exponent),
+          "power: long double reciprocal boundary");
+    check(arithmetic::power(10, -2) == 0.01,
+          "power: preserve ordinary decimal division rounding");
+    double small_base = std::sqrt(std::numeric_limits<double>::min()) * 0.75;
+    check(approx_relative(arithmetic::power(small_base, -2),
+                          std::pow(small_base, -2)),
+          "power: avoid subnormal squared denominator");
+    check(arithmetic::power(-1, std::numeric_limits<int>::min()) == 1,
+          "power: minimum integer exponent");
+    check(arithmetic::power(-1, std::numeric_limits<int>::max()) == -1,
+          "power: maximum integer exponent");
+
     // power_d: positive bases
     check(approx(arithmetic::power_d(2, 3), 8), "power_d: integer exponent");
 
@@ -688,6 +732,25 @@ int main() {
 
     check(approx(arithmetic::power_d(3, -4), arithmetic::power(3, -4)),
           "power_d: consistency with negative integer power");
+
+    // power_d: signed exponent and final range boundaries
+    check(approx_relative(arithmetic::power_d(2.0, double_scaling_exponent),
+                          std::pow(2.0, double_scaling_exponent)),
+          "power_d: avoid overflowing reciprocal denominator");
+    check(arithmetic::power_d(2.0, double_subnormal_exponent) ==
+              std::numeric_limits<double>::denorm_min(),
+          "power_d: minimum subnormal result");
+    check(approx_relative(arithmetic::power_d(0.5, -double_scaling_exponent),
+                          std::pow(0.5, -double_scaling_exponent)),
+          "power_d: small base large positive exponent");
+    check(std::isinf(arithmetic::power_d(10.0, std::numeric_limits<double>::max())),
+          "power_d: huge positive exponent overflow");
+    check(arithmetic::power_d(10.0, -std::numeric_limits<double>::max()) == 0,
+          "power_d: huge negative exponent underflow");
+    check(arithmetic::power_d(0.1, std::numeric_limits<double>::max()) == 0,
+          "power_d: huge exponent with base below one");
+    check(std::isinf(arithmetic::power_d(0.1, -std::numeric_limits<double>::max())),
+          "power_d: huge negative exponent with base below one");
 
     // power_d: mathematical identities
     check(approx(arithmetic::power_d(2, 2.5) * arithmetic::power_d(2, -2.5), 1),
@@ -983,6 +1046,41 @@ int main() {
     check(std::is_same_v<decltype(arithmetic::exp(1.0L)), long double>,
           "exp: long double return type");
 
+    // exp: scaling near the actual overflow/underflow boundaries
+    double exp_upper = std::log(std::numeric_limits<double>::max()) - 0.25;
+    double exp_lower = double_scaling_exponent * std::log(2.0);
+    double exp_min = std::log(std::numeric_limits<double>::denorm_min());
+    check(approx_relative(arithmetic::exp(exp_upper), std::exp(exp_upper)),
+          "exp: finite near overflow boundary");
+    check(approx_relative(arithmetic::exp(exp_lower), std::exp(exp_lower)),
+          "exp: representable subnormal result");
+    check(arithmetic::exp(exp_min) == std::numeric_limits<double>::denorm_min(),
+          "exp: minimum subnormal result");
+    check(std::isinf(arithmetic::exp(exp_upper + 1)),
+          "exp: genuine overflow");
+    check(arithmetic::exp(exp_min - 1) == 0, "exp: genuine underflow");
+    check(std::isinf(arithmetic::exp(std::numeric_limits<double>::max())),
+          "exp: huge finite positive input");
+    check(arithmetic::exp(-std::numeric_limits<double>::max()) == 0,
+          "exp: huge finite negative input");
+    float exp_float_upper = std::log(std::numeric_limits<float>::max()) - 0.25f;
+    check(approx_relative(arithmetic::exp(exp_float_upper),
+                          std::exp(exp_float_upper), 1e-5L),
+          "exp: float scaling boundary");
+    long double exp_long_upper =
+        std::log(std::numeric_limits<long double>::max()) - 0.25L;
+    check(approx_relative(arithmetic::exp(exp_long_upper), std::exp(exp_long_upper)),
+          "exp: long double scaling boundary");
+    check_exception<std::domain_error>(
+        [] { arithmetic::exp(std::numeric_limits<double>::quiet_NaN()); },
+        "exp: NaN");
+    check_exception<std::domain_error>(
+        [] { arithmetic::exp(std::numeric_limits<double>::infinity()); },
+        "exp: positive infinity");
+    check_exception<std::domain_error>(
+        [] { arithmetic::exp(-std::numeric_limits<double>::infinity()); },
+        "exp: negative infinity");
+
     // ln: standard inputs
     check(arithmetic::ln(1) == 0, "ln: one");
 
@@ -1011,6 +1109,30 @@ int main() {
 
     check(approx(arithmetic::ln(0.999999), std::log(0.999999)),
           "ln: slightly below one");
+
+    // ln: strict relative-error regression tests near one and sqrt(2)
+    double ln_below_one = std::nextafter(1.0, 0.0);
+    double ln_above_one = std::nextafter(1.0, 2.0);
+    check(approx_relative(arithmetic::ln(ln_below_one), std::log(ln_below_one)),
+          "ln: adjacent double below one (relative error)");
+    check(approx_relative(arithmetic::ln(ln_above_one), std::log(ln_above_one)),
+          "ln: adjacent double above one (relative error)");
+    check(approx_relative(arithmetic::ln(1.0 - 1e-12), std::log(1.0 - 1e-12)),
+          "ln: cancellation regression below one");
+    float float_ln_below_one = std::nextafter(1.0f, 0.0f);
+    check(approx_relative(arithmetic::ln(float_ln_below_one),
+                          std::log(float_ln_below_one), 1e-5L),
+          "ln: adjacent float below one");
+    long double long_ln_below_one = std::nextafter(1.0L, 0.0L);
+    check(approx_relative(arithmetic::ln(long_ln_below_one), std::log(long_ln_below_one)),
+          "ln: adjacent long double below one");
+    double sqrt2 = std::sqrt(2.0);
+    double sqrt2_below = std::nextafter(sqrt2, 0.0);
+    double sqrt2_above = std::nextafter(sqrt2, 2.0);
+    check(approx_relative(arithmetic::ln(sqrt2_below), std::log(sqrt2_below)),
+          "ln: just below symmetric range boundary");
+    check(approx_relative(arithmetic::ln(sqrt2_above), std::log(sqrt2_above)),
+          "ln: just above symmetric range boundary");
 
     // ln: extreme inputs
     check(approx(arithmetic::ln(1e100), std::log(1e100)), "ln: large input");
@@ -1221,6 +1343,13 @@ int main() {
     check(approx(arithmetic::exp2(1.25L), std::exp2(1.25L), 1e-12L),
           "exp2: numerical 1.25L");
 
+    check(arithmetic::exp2(double_subnormal_exponent) ==
+              std::numeric_limits<double>::denorm_min(),
+          "exp2: minimum subnormal result");
+    check_exception<std::domain_error>(
+        [] { arithmetic::exp2(std::numeric_limits<double>::infinity()); },
+        "exp2: non-finite input");
+
     // exp10
     check(approx(arithmetic::exp10(0), std::pow(10.0, 0)), "exp10: 0");
     check(approx(arithmetic::exp10(1), std::pow(10.0, 1)), "exp10: 1");
@@ -1241,6 +1370,14 @@ int main() {
           "exp10: numerical 1.25f");
     check(approx(arithmetic::exp10(1.25L), std::pow(10.0L, 1.25L), 1e-12L),
           "exp10: numerical 1.25L");
+
+    check(std::isinf(arithmetic::exp10(std::numeric_limits<double>::max())),
+          "exp10: huge finite positive input");
+    check(arithmetic::exp10(-std::numeric_limits<double>::max()) == 0,
+          "exp10: huge finite negative input");
+    check_exception<std::domain_error>(
+        [] { arithmetic::exp10(std::numeric_limits<double>::quiet_NaN()); },
+        "exp10: non-finite input");
 
     // Inverse relationships
     check(approx(arithmetic::log2(arithmetic::exp2(2.5)), 2.5),

@@ -10,7 +10,7 @@ this directory documents the known limitations, implementation restrictions, num
 - floating-point operations are subject to rounding, cancellation, and precision loss.
 - handling of NaN, infinity, and signed zero is not yet standardized across all modules.
 - numeric promotion is not yet integrated into every mathematical function.
-- exhaustive boundary testing, sanitizer testing, and cross-platform verification remain pending.
+- exhaustive boundary testing, additional sanitizer testing, and cross-platform verification remain pending; selected GCC sanitizer checks have been completed for arithmetic.
 - performance and numerical stability are not yet fully benchmarked.
 
 ## module index

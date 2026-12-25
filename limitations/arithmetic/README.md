@@ -23,14 +23,14 @@ the total includes 44 user-facing functions and the shared `exponentSearch()` he
 |---|---:|
 | basic | 68 |
 | integer | 171 |
-| powers | 167 |
-| exponential | 123 |
+| powers | 183 |
+| exponential | 147 |
 | roots | 82 |
 | rounding | 150 |
 | comparison | 130 |
-| **total** | **891** |
+| **total** | **931** |
 
-all 891 arithmetic tests have passed on the current development environment.
+all 931 arithmetic tests have passed on the current development environment.
 
 ## general limitations
 
@@ -59,13 +59,16 @@ none; all 45 currently listed arithmetic functions, including the shared exponen
 - [x] selected return type testing
 - [x] selected exception testing
 - [x] dedicated tests for exponent search and floor/ceiling exponent functions
+- [x] selected numerical stability and subnormal regression tests
+- [x] standalone powers and exponential header compilation on GCC
+- [x] arithmetic undefined-behaviour and float-cast-overflow sanitizer testing on GCC
 - [ ] numeric promotion integration
 - [ ] comprehensive overflow and underflow detection
 - [ ] standardized non-finite input handling
 - [ ] comprehensive boundary testing
 - [ ] standalone header compilation testing
 - [ ] circular header dependency testing
-- [ ] sanitizer testing
+- [ ] additional sanitizer testing
 - [ ] cross-compiler testing
 - [ ] cross-platform testing
 - [ ] numerical stability benchmarking
