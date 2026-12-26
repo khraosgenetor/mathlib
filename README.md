@@ -15,12 +15,16 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 ## implementation tracker
 
-`[x]` / ☑ = implemented; `[ ]` / ☐ = pending. implementation does not mean tested or numerically complete.
+`[x]` / ☑ = implemented; `[ ]` / ☐ = pending; ◐ = partially implemented. implementation does not mean tested or numerically complete.
 
 - [x] arithmetic runtime testing (931/931 passed)
 - [x] arithmetic implementation and Doxygen documentation (45/45)
 - [x] core compile-time testing (80/80 passed)
 - [x] core negative compilation testing (3/3 passed)
+- [x] initial algebra polynomial implementation and doxygen documentation (20 implemented entries)
+- [x] algebra runtime testing (565,674/565,674 ordinary checks passed)
+- [ ] complete the polynomial submodule
+- [ ] resolve polynomial floating-point stability and division type restrictions
 - [ ] numeric promotion integration across existing functions
 - [ ] variadic numeric promotion
 - [ ] standardized NaN, infinity, and signed-zero handling
@@ -30,17 +34,21 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 - [ ] comprehensive numerical and edge-case testing
 - [ ] performance and numerical stability benchmarking
 
-implemented functions: 45/347 (12.97%)
+implemented functions: 65/368 (17.66%)
 
 arithmetic implementation: 45/45 (100%)
 
-the arithmetic implementation count includes 44 user-facing functions and the shared `exponentSearch()` helper.
+algebra implementation: 20/82 (24.39%)
 
-total verified checks: 1014/1014 (100%)
+polynomials implementation: 20/28 (71.43%)
 
-verification breakdown: 931 arithmetic runtime checks, 80 core compile-time checks, and 3 core negative compilation checks.
+the arithmetic implementation count includes 44 user-facing functions and the shared `exponentSearch()` helper. the polynomial count includes 16 public entries (the constructor, ordinary member functions and operator overloads) and 4 private helpers. the tracker was expanded from the original 7 planned polynomial entries to 28 current entries; advanced features not yet listed are not included in the denominator.
 
-verification figures reflect checks rerun using GCC in c++17 mode, including the 40 numerical-stability regression checks. the arithmetic suite also passes undefined-behaviour and float-cast-overflow sanitizer checks. cross-platform and additional sanitizer testing remain pending.
+total verified checks: 566,688/566,688 (100% of the ordinary suite)
+
+verification breakdown: 931 arithmetic runtime checks, 565,674 algebra runtime checks, 80 core compile-time checks, and 3 core negative compilation checks.
+
+verification figures reflect checks rerun using GCC in c++17 mode, including the 40 numerical-stability regression checks. the arithmetic suite also passes undefined-behaviour and float-cast-overflow sanitizer checks. all six ordinary ctest targets passed after the polynomial division update on the current gcc development environment. the algebra stress mode is separate from the ordinary suite: floating-point cancellation in Karatsuba multiplication and the exact-zero division guard are known issues reproduced in an isolated implementation check. cross-platform and additional sanitizer testing remain pending.
 
 see [known limitations](limitations/README.md) for module-specific limitations, testing details, and pending improvements.
 
@@ -57,6 +65,17 @@ see [known limitations](limitations/README.md) for module-specific limitations, 
 | integer | 7/7 | 171 | 0 |
 | total | 45/45 | 931 | 0 |
 
+### algebra testing status
+
+| submodule | implemented | tests passed | tests failed |
+| --- | ---: | ---: | ---: |
+| polynomials | 20/28 | 565,674 | 0 |
+| total | 20/82 | 565,674 | 0 |
+
+these figures cover the ordinary suite in `tests/algebra.cpp`. the optional `--stress-fp` mode is excluded from the passing count. no other algebra submodule is implemented yet.
+
+see [polynomial limitations](limitations/algebra/polynomials.md) for known restrictions.
+
 ### modules and submodules
 
 - [x] arithmetic
@@ -67,9 +86,9 @@ see [known limitations](limitations/README.md) for module-specific limitations, 
   - [x] rounding
   - [x] comparison
   - [x] integer
-- [ ] algebra
+- [ ] algebra (partially implemented)
   - [ ] elementary
-  - [ ] polynomials
+  - [ ] polynomials (20/28; partially implemented)
   - [ ] equations
   - [ ] inequalities
   - [ ] complex
@@ -203,7 +222,7 @@ see [known limitations](limitations/README.md) for module-specific limitations, 
 | arithmetic | comparison | numeric comparisons | ☑ |
 | arithmetic | integer | integer properties and operations | ☑ |
 | algebra | elementary | elementary algebra | ☐ |
-| algebra | polynomials | polynomial operations | ☐ |
+| algebra | polynomials | dense univariate polynomial operations | ◐ |
 | algebra | equations | equation solving | ☐ |
 | algebra | inequalities | inequality solving | ☐ |
 | algebra | complex | complex arithmetic | ☐ |
@@ -368,13 +387,34 @@ table checkboxes are status symbols (edit the markdown to update them).
 | elementary | `simplify()` | simplify the input | ☐ |
 | elementary | `expand()` | expand the input | ☐ |
 | elementary | `evaluate()` | evaluate the input | ☐ |
-| polynomials | `evaluate()` | evaluate the input | ☐ |
-| polynomials | `add()` | addition | ☐ |
-| polynomials | `subtract()` | subtraction | ☐ |
-| polynomials | `multiply()` | multiply calculation | ☐ |
-| polynomials | `divide()` | divide calculation | ☐ |
-| polynomials | `derivative()` | derivative calculation | ☐ |
-| polynomials | `roots()` | roots calculation | ☐ |
+| polynomials | `Polynomial()` | constructor and coefficient normalization | ☑ |
+| polynomials | `normalize()` | remove redundant trailing zero coefficients | ☑ |
+| polynomials | `split()` | split a polynomial at a coefficient index | ☑ |
+| polynomials | `multiplyTwoSimplePolynomials()` | ordinary discrete convolution | ☑ |
+| polynomials | `karatsuba()` | recursive Karatsuba multiplication | ☑ |
+| polynomials | `evaluate()` | polynomial evaluation using Horner's method | ☑ |
+| polynomials | `getCoefficient()` | coefficient retrieval with zero outside the stored range | ☑ |
+| polynomials | `degree()` | polynomial degree with optional zero-polynomial result | ☑ |
+| polynomials | `isZero()` | zero polynomial detection | ☑ |
+| polynomials | `add()` | polynomial addition | ☑ |
+| polynomials | `subtract()` | polynomial subtraction | ☑ |
+| polynomials | `multiply()` | automatic multiplication algorithm selection | ☑ |
+| polynomials | `divmod()` | polynomial long division returning quotient and remainder | ☑ |
+| polynomials | `divide()` | polynomial quotient | ☑ |
+| polynomials | `mod()` | polynomial remainder | ☑ |
+| polynomials | `operator+` | polynomial addition operator | ☑ |
+| polynomials | `operator-` | polynomial subtraction operator | ☑ |
+| polynomials | `operator*` | polynomial multiplication operator | ☑ |
+| polynomials | `operator/` | polynomial division operator | ☑ |
+| polynomials | `operator%` | polynomial remainder operator | ☑ |
+| polynomials | `differentiate()` | polynomial derivative | ☐ |
+| polynomials | `integrate()` | polynomial antiderivative | ☐ |
+| polynomials | `power()` | non-negative integer polynomial exponentiation | ☐ |
+| polynomials | `compose()` | polynomial composition | ☐ |
+| polynomials | `monic()` | normalize a nonzero polynomial to leading coefficient one | ☐ |
+| polynomials | `gcd()` | polynomial greatest common divisor | ☐ |
+| polynomials | `lcm()` | polynomial least common multiple | ☐ |
+| polynomials | `roots()` | polynomial root finding | ☐ |
 | equations | `solve_linear()` | solve linear calculation | ☐ |
 | equations | `solve_quadratic()` | solve quadratic calculation | ☐ |
 | equations | `solve_cubic()` | solve cubic calculation | ☐ |

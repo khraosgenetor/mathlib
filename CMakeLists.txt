@@ -47,11 +47,11 @@ function(add_core_negative_test name macro expected)
 
     add_test(NAME ${target}
         COMMAND "${CMAKE_COMMAND}"
-            "-Dbuild_dir=${CMAKE_BINARY_DIR}"
-            "-Dtarget=${target}"
-            "-Dconfig=$<CONFIG>"
-            "-Dexpected=${expected}"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_compile_failure.cmake"
+        "-Dbuild_dir=${CMAKE_BINARY_DIR}"
+        "-Dtarget=${target}"
+        "-Dconfig=$<CONFIG>"
+        "-Dexpected=${expected}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_compile_failure.cmake"
     )
     set_tests_properties(${target} PROPERTIES RUN_SERIAL TRUE)
 endfunction()
@@ -62,3 +62,15 @@ add_core_negative_test(bool TEST_BOOL
     "Expected numeric types excluding bool")
 add_core_negative_test(non_numeric TEST_NON_NUMERIC
     "Expected numeric types excluding bool")
+
+add_executable(algebra_test tests/algebra.cpp)
+
+target_link_libraries(algebra_test PRIVATE mathlib)
+
+target_compile_options(algebra_test PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+)
+
+add_test(NAME algebra_test COMMAND algebra_test)

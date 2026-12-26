@@ -10,8 +10,11 @@ this directory documents the known limitations, implementation restrictions, num
 - floating-point operations are subject to rounding, cancellation, and precision loss.
 - handling of NaN, infinity, and signed zero is not yet standardized across all modules.
 - numeric promotion is not yet integrated into every mathematical function.
+- the polynomial submodule is partially implemented; mixed coefficient types, fractional integral division, and floating-point numerical stability remain unresolved.
 - exhaustive boundary testing, additional sanitizer testing, and cross-platform verification remain pending; selected GCC sanitizer checks have been completed for arithmetic.
 - performance and numerical stability are not yet fully benchmarked.
+
+the ordinary algebra test suite passes, but optional numerical-stability stress cases are tracked separately. see [polynomial limitations](algebra/polynomials.md) for the known Karatsuba and long division issues.
 
 ## module index
 
