@@ -1481,6 +1481,187 @@ namespace {
         }
     }
 
+    void series() {
+        using algebra::arithmeticSum;
+        using algebra::arithmeticSumFromTerms;
+        using algebra::geometricSum;
+        using algebra::infiniteGeometricSum;
+
+        static_assert(std::is_same_v<decltype(arithmeticSum(1, 2, 3)), int>);
+
+        static_assert(std::is_same_v<decltype(arithmeticSumFromTerms(1, 2, 3)),
+                                     std::variant<int, double>>);
+
+        static_assert(std::is_same_v<decltype(geometricSum(1, 2, 3)), int>);
+
+        static_assert(
+            std::is_same_v<decltype(infiniteGeometricSum(1, 0.5)), double>);
+
+        auto checkExact = [](auto result, auto expected,
+                             const std::string &label) {
+            using T = decltype(expected);
+
+            check(std::holds_alternative<T>(result) &&
+                      std::get<T>(result) == expected,
+                  label);
+        };
+
+        auto checkPromoted = [](auto result, double expected,
+                                const std::string &label) {
+            check(std::holds_alternative<double>(result) &&
+                      equal(std::get<double>(result), expected),
+                  label);
+        };
+
+        // Arithmetic sums
+        check(arithmeticSum(3, 4, 0) == 0, "AP sum: empty");
+        check(arithmeticSum(3, 4, 1) == 3, "AP sum: single term");
+        check(arithmeticSum(3, 4, 5) == 55, "AP sum: increasing");
+        check(arithmeticSum(10, -3, 5) == 20, "AP sum: decreasing");
+        check(arithmeticSum(-10, 3u, 3) == -21, "AP sum: mixed signedness");
+        check(arithmeticSum(2u, -3, 3) == -3, "AP sum: negative difference");
+
+        checkValue(arithmeticSum(1.5, 0.5, 4), 9.0,
+                   "AP sum: floating-point operands");
+
+        // Endpoint-based sums
+        checkExact(arithmeticSumFromTerms(1, 5, 0), 0, "AP endpoints: empty");
+
+        checkExact(arithmeticSumFromTerms(8, 8, 1), 8,
+                   "AP endpoints: single term");
+
+        checkExact(arithmeticSumFromTerms(1, 4, 4), 10,
+                   "AP endpoints: even term count");
+
+        checkExact(arithmeticSumFromTerms(1, 5, 3), 9,
+                   "AP endpoints: integral result");
+
+        checkPromoted(arithmeticSumFromTerms(1, 2, 3), 4.5,
+                      "AP endpoints: fractional result");
+
+        checkPromoted(arithmeticSumFromTerms(-2, -1, 3), -4.5,
+                      "AP endpoints: negative fractional result");
+
+        const long long maximum = std::numeric_limits<long long>::max();
+
+        checkPromoted(arithmeticSumFromTerms(maximum, -maximum + 1, 3), 1.5,
+                      "AP endpoints: large opposite-signed terms");
+
+        checkValue(arithmeticSumFromTerms(1.5, 4.5, 3), 9.0,
+                   "AP endpoints: floating-point result");
+
+        // Finite geometric sums
+        check(geometricSum(3, 2, 0) == 0, "GP sum: empty");
+        check(geometricSum(7, 0, 1) == 7, "GP sum: single term");
+        check(geometricSum(7, 0, 8) == 7, "GP sum: zero ratio");
+        check(geometricSum(3, 1, 5) == 15, "GP sum: unit ratio");
+        check(geometricSum(5, -1, 3) == 5, "GP sum: odd alternating");
+        check(geometricSum(5, -1, 4) == 0, "GP sum: even alternating");
+        check(geometricSum(3, 2, 5) == 93, "GP sum: positive ratio");
+        check(geometricSum(2, -2, 4) == -10, "GP sum: negative ratio");
+        check(geometricSum(-2, 3u, 4) == -80, "GP sum: mixed signedness");
+
+        check(geometricSum(0, std::numeric_limits<int>::max(), 10) == 0,
+              "GP sum: zero initial term");
+
+        check(geometricSum(1, 1, std::numeric_limits<int>::max()) ==
+                  std::numeric_limits<int>::max(),
+              "GP sum: large term count");
+
+        check(geometricSum(1LL, 9007199254740993LL, 2) == 9007199254740994LL,
+              "GP sum: large integer precision");
+
+        checkValue(geometricSum(8.0, 0.5, 4), 15.0, "GP sum: fractional ratio");
+
+        // Numerical accuracy near r = 1
+        double ratio = 1.0 + 1e-10;
+        long double reference = 0.0L;
+        long double term = 1.0L;
+
+        for (int i = 0; i < 1000; ++i) {
+            reference += term;
+            term *= static_cast<long double>(ratio);
+        }
+
+        check(std::abs(geometricSum(1.0, ratio, 1000) - reference) <=
+                  1e-10L * std::abs(reference),
+              "GP sum: ratio near unity");
+
+        // Infinite geometric sums
+        check(infiniteGeometricSum(5, 0) == 5,
+              "Infinite GP: integral zero ratio");
+
+        checkValue(infiniteGeometricSum(4.0, 0.5), 8.0,
+                   "Infinite GP: positive ratio");
+
+        checkValue(infiniteGeometricSum(3.0, -0.5), 2.0,
+                   "Infinite GP: negative ratio");
+
+        checkValue(infiniteGeometricSum(5.0, 0.0), 5.0,
+                   "Infinite GP: floating zero ratio");
+
+        checkValue(infiniteGeometricSum(0.0, 0.5), 0.0,
+                   "Infinite GP: zero initial term");
+
+        // Negative term counts
+        for (int n : {-1, std::numeric_limits<int>::min()}) {
+            checkThrows<std::invalid_argument>(
+                [&] { (void)arithmeticSum(1, 2, n); },
+                "AP sum: negative count");
+
+            checkThrows<std::invalid_argument>(
+                [&] { (void)arithmeticSumFromTerms(1, 2, n); },
+                "AP endpoints: negative count");
+
+            checkThrows<std::invalid_argument>(
+                [&] { (void)geometricSum(1, 2, n); }, "GP sum: negative count");
+        }
+
+        checkThrows<std::invalid_argument>(
+            [] { (void)arithmeticSumFromTerms(1, 2, 1); },
+            "AP endpoints: inconsistent single term");
+
+        // Divergent and non-finite ratios
+        for (double r :
+             {-2.0, -1.0, 1.0, 2.0, std::numeric_limits<double>::infinity(),
+              std::numeric_limits<double>::quiet_NaN()}) {
+            checkThrows<std::domain_error>(
+                [&] { (void)infiniteGeometricSum(1.0, r); },
+                "Infinite GP: invalid ratio");
+        }
+
+        checkThrows<std::domain_error>([] { (void)infiniteGeometricSum(1, 2); },
+                                       "Infinite GP: invalid integral ratio");
+
+        // Independent recurrence-based verification
+        for (int a = -3; a <= 3; ++a) {
+            for (int k = -3; k <= 3; ++k) {
+                int apTerm = a;
+                int gpTerm = a;
+                int apSum = 0;
+                int gpSum = 0;
+
+                for (int n = 0; n <= 8; ++n) {
+                    check(arithmeticSum(a, k, n) == apSum,
+                          "AP sum: direct summation");
+
+                    check(geometricSum(a, k, n) == gpSum,
+                          "GP sum: direct summation");
+
+                    if (n > 0) {
+                        checkExact(arithmeticSumFromTerms(a, apTerm - k, n),
+                                   apSum, "AP endpoints: direct summation");
+                    }
+
+                    apSum += apTerm;
+                    gpSum += gpTerm;
+                    apTerm += k;
+                    gpTerm *= k;
+                }
+            }
+        }
+    }
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -1509,6 +1690,7 @@ int main(int argc, char **argv) {
     elementaryRoots();
     higherDegreeRoots();
     sequences();
+    series();
 
     if (argc == 2) {
         floatingPointStress();

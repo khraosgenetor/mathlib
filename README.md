@@ -15,6 +15,26 @@ the library can be used, modified and distributed for both personal and commerci
 
 see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
+## continuous integration
+
+[GitHub Actions](https://github.com/khraosgenetor/mathlib/actions/workflows/ci.yml) automatically configures the C++17 project, builds the CMake targets and runs CTest on pull requests targeting main and pushes to main. the workflow can also be triggered manually.
+
+- the `build-and-test` job is required before merging a pull request into main.
+- all 12 registered CTest targets are included: arithmetic, core, eight expected compilation-failure tests, ordinary algebra, and algebra with `--stress-fp`.
+- direct changes to main require a pull request; the branch must be up to date and its required checks must pass before merging.
+- releases are published after a successful pull request merge and successful main-branch CI for the exact merged commit. the local release workflow creates a GPG-signed version tag and publishes the corresponding GitHub release.
+- the most recently reported successful pull request CI run was PR #1; the series changes still require verification.
+
+to reproduce the test suite locally:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure --no-tests=error
+```
+
+the extended algebra target repeats the ordinary algebra assertions and adds floating-point stress checks; repeated assertions are not counted twice in the verification totals.
+
 ## implementation tracker
 
 `[x]` / ☑ = implemented; `[ ]` / ☐ = pending; ◐ = partially implemented. implementation does not mean tested or numerically complete.
@@ -25,8 +45,12 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 - [x] core negative compilation testing (8/8 passed)
 - [x] variadic numeric promotion, minimum and maximum; global three-type clamp promotion
 - [x] dense univariate real-polynomial implementation and doxygen documentation (49/49 signatures)
-- [x] algebra ordinary runtime testing (579,420/579,420 passed)
-- [x] algebra optional floating-point stress testing (579,473/579,473 passed, including 53 additional checks)
+- [x] real-polynomial ordinary runtime testing (579,420/579,420 passed)
+- [x] real-polynomial floating-point stress testing (579,473/579,473 passed, including 53 additional checks)
+- [x] finite arithmetic and finite/infinite geometric series implementation (4/4 functions)
+- [x] automated CMake/CTest verification through GitHub Actions
+- [x] required CI checks and pull requests for changes to main
+- [ ] confirm the expanded series test suite through CI
 - [x] resolve the two previously reproduced Karatsuba cancellation and non-dyadic division regressions
 - [ ] complex polynomial roots, Laurent polynomials and additional polynomial algorithms
 - [ ] broader numeric promotion integration and mixed-type polynomial arithmetic
@@ -37,23 +61,27 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 - [ ] comprehensive numerical and edge-case testing
 - [ ] performance and numerical stability benchmarking
 
-implemented functions: 94/389 (24.16%)
+implemented functions: 98/391 (25.06%)
 
 arithmetic implementation: 45/45 (100%)
 
-algebra implementation: 49/103 (47.57%)
+algebra implementation: 53/105 (50.48%)
 
 polynomials implementation: 49/49 (100% of the current real-polynomial scope)
 
+series implementation: 4/4 (100% of the current arithmetic and geometric series scope)
+
+the sequence tracker and its contribution to the implementation totals are intentionally unchanged until sequence inversion is complete. the series count includes two additional functions beyond the original planned two.
+
 the arithmetic implementation count includes 44 user-facing named functions and the shared `exponentSearch()` helper. variadic overloads of `min()` and `max()` remain part of their existing named entries. the polynomial tracker counts explicit signatures separately: 38 public signatures (including the constructor and operator overloads) and 11 private helpers, or 46 distinct names. the three additional overloads are the second forms of `insertBefore()`, `insertAfter()`, and `integral()`. core type utilities and later features outside the current tracker are not included in the function count.
 
-total verified checks: 580,555/580,555 (100% of the ordinary counted suite)
+last reported exact ordinary verification total (before the sequence and series additions): 580,555/580,555 (100% of that counted suite)
 
-verification breakdown: 995 arithmetic runtime checks, 579,420 algebra runtime checks, 132 core compile-time checks, and 8 core negative compilation checks. the algebra test file also contains 14 standalone API type assertions, verified by compilation but not separately included in the runtime/core totals.
+baseline verification breakdown: 995 arithmetic runtime checks, 579,420 algebra runtime checks, 132 core compile-time checks, and 8 core negative compilation checks. the algebra test file also contains 14 standalone API type assertions, verified by compilation but not separately included in the runtime/core totals.
 
-optional extended verification: 580,608/580,608 counted checks when including the 53 additional algebra stress checks. the optional stress total includes the ordinary algebra checks, so the two totals must not be added together.
+baseline extended verification: 580,608/580,608 counted checks when including the 53 additional algebra stress checks. the extended stress total includes the ordinary algebra checks, so the two totals must not be added together. updated exact check counts will be recorded after the expanded suite is verified.
 
-latest development build: all 11/11 ctest targets passed in 1.17 seconds, including the 8 expected compilation failures. arithmetic took 0.05 seconds and algebra 0.65 seconds. these are test-suite timings, not individual algorithm benchmarks. the two previously failing floating-point stress cases now pass after selecting convolution for floating-point polynomials and using a scale-aware division cancellation check. prior arithmetic sanitizer results are historical; the expanded suites have not been rerun under sanitizers on the current repository build.
+previous real-polynomial development build: all 11/11 ctest targets passed in 1.17 seconds, including the 8 expected compilation failures. arithmetic took 0.05 seconds and algebra 0.65 seconds. these are test-suite timings, not individual algorithm benchmarks. the two previously failing floating-point stress cases now pass after selecting convolution for floating-point polynomials and using a scale-aware division cancellation check. prior arithmetic sanitizer results are historical; the expanded suites have not been rerun under sanitizers on the current repository build.
 
 a controlled comparison of the prior and current arithmetic implementations on the same original test workload with GCC, `-std=c++17 -O2`, gave median runtimes of 29.38 ms and 29.53 ms respectively (five paired runs). no substantial regression was detected in that workload; comprehensive benchmarking and the Karatsuba crossover calibration remain pending.
 
@@ -77,11 +105,23 @@ see [known limitations](limitations/README.md) for module-specific limitations, 
 | submodule | implemented | tests passed | tests failed |
 | --- | ---: | ---: | ---: |
 | polynomials | 49/49 | 579,420 | 0 |
-| total | 49/103 | 579,420 | 0 |
+| series | 4/4 | pending CI verification | — |
+| total (tracked implementation) | 53/105 | 579,420 (previous baseline) | 0 (previous baseline) |
 
-these figures cover the ordinary suite in `tests/algebra.cpp`. the optional `--stress-fp` mode passed 579,473 checks, including 53 additional checks. no other algebra submodule is implemented yet.
+the verified numeric counts refer to the previous polynomial suite in `tests/algebra.cpp`. the extended `--stress-fp` mode passed 579,473 checks in that baseline, including 53 additional checks. sequence tracker updates are deferred until sequence inversion is complete. the series implementation is complete within its current scope, but its updated test results have not yet been reported.
 
-see [polynomial limitations](limitations/algebra/polynomials.md) for known restrictions.
+see [polynomial limitations](limitations/algebra/polynomials.md) and [series limitations](limitations/algebra/series.md) for known restrictions.
+
+### series
+
+| function | description | time complexity |
+| --- | --- | --- |
+| `arithmeticSum(a, d, n)` | sum of the first n terms of an AP | O(1) |
+| `arithmeticSumFromTerms(a, l, n)` | AP sum from its first and last terms; conditional scalar promotion for fractional results | O(1) |
+| `geometricSum(a, r, n)` | sum of the first n terms of a GP using iterative summation by squaring | O(log n) for positive n |
+| `infiniteGeometricSum(a, r)` | convergent infinite GP sum, valid for absolute ratio less than one | O(1) |
+
+all four functions use constant auxiliary space and common numeric type promotion. finite sums support zero terms and reject negative term counts. the series submodule is complete for these four functions; unchecked integer overflow and floating-point rounding remain limitations.
 
 ### modules and submodules
 
@@ -100,7 +140,7 @@ see [polynomial limitations](limitations/algebra/polynomials.md) for known restr
   - [ ] inequalities
   - [ ] complex
   - [ ] sequences
-  - [ ] series
+  - [x] series (4/4)
   - [ ] linear
     - [ ] matrices
     - [ ] determinants
@@ -234,7 +274,7 @@ see [polynomial limitations](limitations/algebra/polynomials.md) for known restr
 | algebra | inequalities | inequality solving | ☐ |
 | algebra | complex | complex arithmetic | ☐ |
 | algebra | sequences | sequence operations | ☐ |
-| algebra | series | finite series | ☐ |
+| algebra | series | finite arithmetic and finite/infinite geometric series | ☑ |
 | algebra | linear/matrices | matrix operations | ☐ |
 | algebra | linear/determinants | determinants | ☐ |
 | algebra | linear/vectors | vector operations | ☐ |
@@ -457,8 +497,10 @@ table checkboxes are status symbols (edit the markdown to update them).
 | complex | `argument()` | argument calculation | ☐ |
 | sequences | `arithmetic_term()` | arithmetic term calculation | ☐ |
 | sequences | `geometric_term()` | geometric term calculation | ☐ |
-| series | `arithmetic_sum()` | arithmetic sum calculation | ☐ |
-| series | `geometric_sum()` | geometric sum calculation | ☐ |
+| series | `arithmeticSum()` | finite arithmetic progression sum from first term and difference | ☑ |
+| series | `arithmeticSumFromTerms()` | finite arithmetic progression sum from endpoints with conditional scalar promotion | ☑ |
+| series | `geometricSum()` | finite geometric progression sum by iterative summation by squaring | ☑ |
+| series | `infiniteGeometricSum()` | convergent infinite geometric progression sum | ☑ |
 | linear/matrices | `add()` | addition | ☐ |
 | linear/matrices | `subtract()` | subtraction | ☐ |
 | linear/matrices | `multiply()` | multiply calculation | ☐ |
