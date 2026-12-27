@@ -1,6 +1,8 @@
 # mathlib
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE.md)
 
+[![mathlib CI](https://github.com/khraosgenetor/mathlib/actions/workflows/ci.yml/badge.svg)](https://github.com/khraosgenetor/mathlib/actions/workflows/ci.yml)
+
 a c++ mathematical library, written from scratch. the aim is to implement mathematical functions without relying on `<cmath>` for the core implementations.
 
 currently under development.
