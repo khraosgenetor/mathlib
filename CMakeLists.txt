@@ -91,3 +91,8 @@ target_compile_options(algebra_test PRIVATE
 )
 
 add_test(NAME algebra_test COMMAND algebra_test)
+
+add_test(
+    NAME algebra_stress_fp_test
+    COMMAND algebra_test --stress-fp
+)
