@@ -31,67 +31,67 @@ see [type system limitations](../core/types.md) for additional details.
 
 ### supported behaviour
 
-- returns the smaller of two numeric operands.
+- returns the smaller value among two or more numeric operands.
 - supports operands of different numeric types.
-- determines a common numeric type using the core promotion system.
-- converts both operands to the common numeric type before comparison.
-- returns the second promoted operand when both promoted operands compare equal.
+- determines one common numeric type across all operands using the core promotion system.
+- compares each operand after conversion to that common type.
+- reduces variadic operands left to right; ties select the later promoted operand.
 - returns the result by value.
 
 ### known limitations
 
-- accepts exactly two operands.
-- variadic minimum evaluation is not implemented.
+- requires at least two operands; zero- and one-argument overloads are not provided.
 - container and iterator-based minimum evaluation is not implemented.
 - custom comparison predicates are not supported.
 - unsupported numeric type combinations cause compilation failure.
 - conversion to a common floating-point type may cause distinct operands to compare equal.
 - conversion may affect the ordering of sufficiently large integral and floating-point operands.
-- equal operands select the second operand rather than the first operand.
+- equal operands select the later operand rather than the first operand; for two operands, the second is returned.
 - equal-operand selection differs from the conventional two-argument `std::min()` implementation.
 - NaN comparisons are unordered.
 - when either promoted operand is NaN, the comparison condition evaluates to false and the second promoted operand is returned.
-- consequently, NaN handling is dependent on operand order.
-- positive and negative zero compare equal, so the selected zero representation depends on the second operand.
+- consequently, NaN handling is dependent on operand order; an intermediate NaN can be overwritten by the next operand, and a final NaN is retained.
+- positive and negative zero compare equal, so the selected zero representation depends on the last equal value in the reduction.
 - no explicit finite-value validation is performed.
 
 ### complexity
 
-- time: O(1)
-- auxiliary space: O(1)
+- binary time: O(1)
+- variadic time: O(k) for k operands, using k - 1 comparisons
+- auxiliary space: O(1) excluding by-value argument storage; the fold uses no runtime recursion
 
 ## max()
 
 ### supported behaviour
 
-- returns the larger of two numeric operands.
+- returns the larger value among two or more numeric operands.
 - supports operands of different numeric types.
-- determines a common numeric type using the core promotion system.
-- converts both operands to the common numeric type before comparison.
-- returns the second promoted operand when both promoted operands compare equal.
+- determines one common numeric type across all operands using the core promotion system.
+- compares each operand after conversion to that common type.
+- reduces variadic operands left to right; ties select the later promoted operand.
 - returns the result by value.
 
 ### known limitations
 
-- accepts exactly two operands.
-- variadic maximum evaluation is not implemented.
+- requires at least two operands; zero- and one-argument overloads are not provided.
 - container and iterator-based maximum evaluation is not implemented.
 - custom comparison predicates are not supported.
 - unsupported numeric type combinations cause compilation failure.
 - conversion to a common floating-point type may cause distinct operands to compare equal.
 - conversion may affect the ordering of sufficiently large integral and floating-point operands.
-- equal operands select the second operand rather than the first operand.
+- equal operands select the later operand rather than the first operand; for two operands, the second is returned.
 - equal-operand selection differs from the conventional two-argument `std::max()` implementation.
 - NaN comparisons are unordered.
 - when either promoted operand is NaN, the comparison condition evaluates to false and the second promoted operand is returned.
-- consequently, NaN handling is dependent on operand order.
-- positive and negative zero compare equal, so the selected zero representation depends on the second operand.
+- consequently, NaN handling is dependent on operand order; an intermediate NaN can be overwritten by the next operand, and a final NaN is retained.
+- positive and negative zero compare equal, so the selected zero representation depends on the last equal value in the reduction.
 - no explicit finite-value validation is performed.
 
 ### complexity
 
-- time: O(1)
-- auxiliary space: O(1)
+- binary time: O(1)
+- variadic time: O(k) for k operands, using k - 1 comparisons
+- auxiliary space: O(1) excluding by-value argument storage; the fold uses no runtime recursion
 
 ## clamp()
 
@@ -111,11 +111,8 @@ see [type system limitations](../core/types.md) for additional details.
 ### known limitations
 
 - inherits relevant limitations from `min()`, `max()`, and the core type system.
-- common numeric type selection uses nested pairwise promotion.
-- the lower and upper bound types are promoted before promotion with the input type.
-- nested promotion may be order-dependent.
-- unsupported intermediate promotions may cause compilation failure even when a suitable common floating-point type exists for all three operands.
-- variadic numeric promotion is not implemented.
+- uses a single global common numeric type for the input and both bounds; unsupported intermediate pairwise promotions are no longer required.
+- all-integral mixed signedness still fails at compile time if no suitable signed representation exists.
 - conversion to a common floating-point type may alter the input or bounds.
 - distinct bounds may become equal after conversion.
 - bound validation is based on converted values rather than original values.
@@ -137,12 +134,12 @@ see [type system limitations](../core/types.md) for additional details.
 
 | category | passing tests |
 |---|---:|
-| `min()` | 40 |
-| `max()` | 40 |
-| `clamp()` | 50 |
-| total | 130 |
+| `min()` | 67 |
+| `max()` | 67 |
+| `clamp()` | 60 |
+| total | 194 |
 
-all 130 tests have passed on the current development environment.
+all 194 comparison checks passed as part of the 995-check arithmetic suite.
 
 ### minimum and maximum testing
 
@@ -158,7 +155,21 @@ each function includes:
 | mathematical identities | 2 |
 | total | 40 |
 
-selected identity tests evaluate 40,401 integer operand pairs per identity.
+selected binary identity tests evaluate 40,401 integer operand pairs per identity.
+
+additional variadic coverage per function:
+
+| category | checks |
+|---|---:|
+| three or more operands, including extrema inside the pack | 8 |
+| mixed signedness and global promotion | 5 |
+| numeric limits, including infinity | 3 |
+| return types and order-independent promotion | 5 |
+| NaN and signed-zero selection | 4 |
+| reference comparisons and permutation invariance | 2 |
+| **total additional checks per function** | **27** |
+
+the variadic identity loops evaluate 9,261 ordered triples and compare all six permutations of each triple.
 
 ### clamp testing
 
@@ -171,7 +182,8 @@ selected identity tests evaluate 40,401 integer operand pairs per identity.
 | invalid interval cases | 4 |
 | return type verification | 6 |
 | mathematical identities | 4 |
-| total | 50 |
+| global three-type promotion and mixed bounds | 10 |
+| total | 60 |
 
 selected identity tests evaluate 86,961 valid integer input and bound combinations per identity.
 
@@ -180,23 +192,23 @@ selected identity tests evaluate 86,961 valid integer input and bound combinatio
 - standard library comparison functions are used as reference implementations in tests only.
 - standard library comparison functions are not used by the mathematical implementations.
 - passing tests do not establish correctness for every possible numeric type combination.
-- NaN and signed-zero cases are intentionally excluded from the initial comparison test suite.
+- selected NaN, infinity and signed-zero behavior is now covered for variadic min() and max(); comprehensive clamp non-finite behavior testing remains pending.
 - precision loss during mixed integer and floating-point promotion requires additional testing.
 - platform-dependent integer widths may affect supported promotion combinations.
-- nested promotion failures require further compile-time verification.
+- global promotion and previously unsupported intermediate signed/unsigned promotions have positive coverage; exhaustive type combinations and additional negative cases remain pending.
 - individual identity evaluations are not counted as separate top-level test cases.
 
 ## pending improvements
 
-- [ ] implement variadic numeric promotion in the core type system
-- [ ] eliminate order-dependent multi-type promotion
+- [x] implement variadic numeric promotion in the core type system
+- [x] eliminate nested pairwise promotion in comparison functions
 - [ ] improve mixed integer and floating-point precision preservation
 - [ ] standardize equal-operand selection
 - [ ] standardize NaN handling
 - [ ] standardize infinity handling
 - [ ] standardize signed-zero selection
 - [ ] improve interval validation for non-finite bounds
-- [ ] evaluate variadic minimum and maximum functions
+- [x] implement and test variadic minimum and maximum functions
 - [ ] evaluate container-based comparison functions
 - [ ] evaluate custom comparison predicates
 - [ ] expand mixed numeric type boundary testing

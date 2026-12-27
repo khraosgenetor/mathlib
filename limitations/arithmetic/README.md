@@ -15,7 +15,7 @@ the arithmetic module provides fundamental mathematical operations, integer util
 | comparison | 3/3 | 100% | [view](comparison.md) |
 | **total** | **45/45** | **100%** | |
 
-the total includes 44 user-facing functions and the shared `exponentSearch()` helper.
+the total includes 44 user-facing named functions and the shared `exponentSearch()` helper. binary and variadic forms of min() and max() are counted under their existing names.
 
 ## testing status
 
@@ -27,10 +27,12 @@ the total includes 44 user-facing functions and the shared `exponentSearch()` he
 | exponential | 147 |
 | roots | 82 |
 | rounding | 150 |
-| comparison | 130 |
-| **total** | **931** |
+| comparison | 194 |
+| **total** | **995** |
 
-all 931 arithmetic tests have passed on the current development environment.
+all 995 arithmetic tests passed in the latest development build (0.05 seconds in ctest). the 64 added comparison checks cover variadic minimum/maximum and global three-type clamp promotion.
+
+a controlled five-pair A/B comparison against commit 9b8a029 with the same original test file and `g++ -std=c++17 -O2` found median runtimes of 29.38 ms (old) and 29.53 ms (new). no meaningful performance regression was detected in that workload. comprehensive benchmarks remain pending.
 
 ## general limitations
 
@@ -39,7 +41,7 @@ all 931 arithmetic tests have passed on the current development environment.
 - unsigned integer arithmetic may wrap around.
 - floating-point operations are subject to precision loss, rounding errors and numerical cancellation.
 - handling of NaN, infinity and signed zero is not standardized.
-- numeric promotion is currently integrated into the comparison submodule but not consistently across other submodules.
+- global variadic numeric promotion is integrated into the comparison submodule, including the three operands of clamp(); promotion is not yet integrated consistently into other submodules.
 - mixed signedness may produce unexpected results in functions using standard c++ promotion rules.
 - arbitrary-precision arithmetic is not supported.
 - computational efficiency has not been comprehensively benchmarked.
@@ -61,7 +63,9 @@ none; all 45 currently listed arithmetic functions, including the shared exponen
 - [x] dedicated tests for exponent search and floor/ceiling exponent functions
 - [x] selected numerical stability and subnormal regression tests
 - [x] standalone powers and exponential header compilation on GCC
-- [x] arithmetic undefined-behaviour and float-cast-overflow sanitizer testing on GCC
+- [x] earlier arithmetic undefined-behaviour and float-cast-overflow sanitizer testing on GCC
+- [x] variadic minimum/maximum, global promotion, NaN and signed-zero selection regression tests
+- [ ] rerun sanitizer tests on the expanded current suite
 - [ ] numeric promotion integration
 - [ ] comprehensive overflow and underflow detection
 - [ ] standardized non-finite input handling

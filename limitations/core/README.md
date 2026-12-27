@@ -10,9 +10,11 @@ the core module provides foundational utilities used by mathematical modules thr
 
 ## testing status
 
-- positive compile-time checks: 80/80 passed
-- negative compilation checks: 3/3 passed
-- total verified checks: 83/83
+- positive compile-time checks: 132/132 passed
+- negative compilation checks: 8/8 passed
+- total verified checks: 140/140
+
+the current type system supports single-type and variadic global numeric promotion. all 11 repository ctest targets passed, including the core test and eight independently registered expected compilation failures.
 
 ## general limitations
 

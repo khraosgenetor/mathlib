@@ -2156,6 +2156,135 @@ int main() {
     check(min_commutativity, "min commutativity");
     check(min_reference_match, "min standard library comparison");
 
+    // Variadic comparisons: 8
+
+    check(arithmetic::min(-9, 3, 5) == -9,
+          "min variadic extremum first");
+
+    check(arithmetic::min(3, -9, 5) == -9,
+          "min variadic extremum middle");
+
+    check(arithmetic::min(3, 5, -9) == -9,
+          "min variadic extremum last");
+
+    check(arithmetic::min(-2, -9, -4) == -9,
+          "min variadic negative integers");
+
+    check(arithmetic::min(5, 5, 5, 5) == 5,
+          "min variadic equal values");
+
+    check(arithmetic::min(3, 5, 0, 3, 5, -9) == -9,
+          "min variadic extremum at end of parameter pack");
+
+    check(arithmetic::min(3, 5, 0, -9, 3, 5) == -9,
+          "min variadic extremum inside parameter pack");
+
+    check(arithmetic::min(3.5f, 7.25, -2.5L, 1) == -2.5L,
+          "min variadic mixed floating-point types");
+
+    // Variadic mixed signedness and global promotion: 5
+
+    check(arithmetic::min(-5, 7u, 2) == -5,
+          "min variadic signed and unsigned integers");
+
+    check(arithmetic::min(7u, 2, -5) == -5,
+          "min variadic reversed mixed signedness");
+
+    check(arithmetic::min(-5, 7ULL, 2.5) == -5.0,
+          "min variadic global promotion floating operand last");
+
+    check(arithmetic::min(-5, 2.5, 7ULL) == -5.0,
+          "min variadic global promotion floating operand middle");
+
+    check(arithmetic::min(2.5, -5, 7ULL) == -5.0,
+          "min variadic global promotion floating operand first");
+
+    // Variadic numeric limits: 3
+
+    check(arithmetic::min(min_int_low, min_uint_high, 0) ==
+              min_int_low,
+          "min variadic mixed integer extremes");
+
+    check(arithmetic::min(min_uint_high, 1u, 0u) == 0u,
+          "min variadic unsigned extremes");
+
+    check(arithmetic::min(-std::numeric_limits<double>::infinity(),
+                          0.0, std::numeric_limits<double>::infinity()) ==
+              -std::numeric_limits<double>::infinity(),
+          "min variadic infinity");
+
+    // Variadic return types: 5
+
+    check((std::is_same_v<decltype(arithmetic::min(3, 7, 2)), int>),
+          "min variadic integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::min(3u, 7u, 2u, 1u)),
+                          unsigned int>),
+          "min variadic unsigned return type");
+
+    check((std::is_same_v<decltype(arithmetic::min(3.0f, 7, 2.0L, 4.0)),
+                          long double>),
+          "min variadic long double return type");
+
+    using min_variadic_type = decltype(arithmetic::min(-3, 7u, 2LL));
+
+    check((std::is_integral_v<min_variadic_type> &&
+           std::is_signed_v<min_variadic_type> &&
+           std::numeric_limits<min_variadic_type>::digits >=
+               std::numeric_limits<unsigned int>::digits &&
+           std::numeric_limits<min_variadic_type>::digits >=
+               std::numeric_limits<long long>::digits),
+          "min variadic signed return type preserves integer ranges");
+
+    check((std::is_same_v<decltype(arithmetic::min(-5, 7ULL, 2.5)), double> &&
+           std::is_same_v<decltype(arithmetic::min(-5, 2.5, 7ULL)), double> &&
+           std::is_same_v<decltype(arithmetic::min(2.5, -5, 7ULL)), double>),
+          "min variadic global return type independent of operand order");
+
+    // Variadic floating-point edge cases: 4
+
+    const auto min_variadic_nan = std::numeric_limits<double>::quiet_NaN();
+
+    check(arithmetic::min(1.0, min_variadic_nan, 2.0) == 2.0,
+          "min variadic intermediate NaN follows operand order");
+
+    check(std::isnan(arithmetic::min(1.0, 2.0, min_variadic_nan)),
+          "min variadic final NaN");
+
+    check(std::signbit(arithmetic::min(0.0, 0.0, -0.0)),
+          "min variadic equal values return last negative zero");
+
+    check(!std::signbit(arithmetic::min(-0.0, -0.0, 0.0)),
+          "min variadic equal values return last positive zero");
+
+    // Variadic mathematical identities: 2
+
+    bool min_variadic_reference_match = true;
+    bool min_variadic_permutation = true;
+
+    for (int i = -10; i <= 10; i++) {
+        for (int j = -10; j <= 10; j++) {
+            for (int k = -10; k <= 10; k++) {
+                const auto result = arithmetic::min(i, j, k);
+
+                min_variadic_reference_match &=
+                    result == std::min({i, j, k});
+
+                min_variadic_permutation &=
+                    result == arithmetic::min(i, k, j) &&
+                    result == arithmetic::min(j, i, k) &&
+                    result == arithmetic::min(j, k, i) &&
+                    result == arithmetic::min(k, i, j) &&
+                    result == arithmetic::min(k, j, i);
+            }
+        }
+    }
+
+    check(min_variadic_reference_match,
+          "min variadic standard library comparison");
+
+    check(min_variadic_permutation, "min variadic permutation invariance");
+
     // -------------------- max --------------------
 
     // Basic comparisons: 10
@@ -2284,6 +2413,135 @@ int main() {
 
     check(max_commutativity, "max commutativity");
     check(max_reference_match, "max standard library comparison");
+
+    // Variadic comparisons: 8
+
+    check(arithmetic::max(9, -3, -5) == 9,
+          "max variadic extremum first");
+
+    check(arithmetic::max(-3, 9, -5) == 9,
+          "max variadic extremum middle");
+
+    check(arithmetic::max(-3, -5, 9) == 9,
+          "max variadic extremum last");
+
+    check(arithmetic::max(-2, -9, -4) == -2,
+          "max variadic negative integers");
+
+    check(arithmetic::max(5, 5, 5, 5) == 5,
+          "max variadic equal values");
+
+    check(arithmetic::max(-3, -5, 0, -3, -5, 9) == 9,
+          "max variadic extremum at end of parameter pack");
+
+    check(arithmetic::max(-3, -5, 0, 9, -3, -5) == 9,
+          "max variadic extremum inside parameter pack");
+
+    check(arithmetic::max(3.5f, 7.25, -2.5L, 1) == 7.25L,
+          "max variadic mixed floating-point types");
+
+    // Variadic mixed signedness and global promotion: 5
+
+    check(arithmetic::max(-5, 7u, 2) == 7,
+          "max variadic signed and unsigned integers");
+
+    check(arithmetic::max(7u, 2, -5) == 7,
+          "max variadic reversed mixed signedness");
+
+    check(arithmetic::max(-5, 7ULL, 2.5) == 7.0,
+          "max variadic global promotion floating operand last");
+
+    check(arithmetic::max(-5, 2.5, 7ULL) == 7.0,
+          "max variadic global promotion floating operand middle");
+
+    check(arithmetic::max(2.5, -5, 7ULL) == 7.0,
+          "max variadic global promotion floating operand first");
+
+    // Variadic numeric limits: 3
+
+    check(arithmetic::max(max_int_low, max_uint_high, 0) ==
+              max_uint_high,
+          "max variadic mixed integer extremes");
+
+    check(arithmetic::max(max_uint_high, 1u, 0u) == max_uint_high,
+          "max variadic unsigned extremes");
+
+    check(arithmetic::max(-std::numeric_limits<double>::infinity(),
+                          0.0, std::numeric_limits<double>::infinity()) ==
+              std::numeric_limits<double>::infinity(),
+          "max variadic infinity");
+
+    // Variadic return types: 5
+
+    check((std::is_same_v<decltype(arithmetic::max(3, 7, 2)), int>),
+          "max variadic integer return type");
+
+    check((std::is_same_v<decltype(arithmetic::max(3u, 7u, 2u, 1u)),
+                          unsigned int>),
+          "max variadic unsigned return type");
+
+    check((std::is_same_v<decltype(arithmetic::max(3.0f, 7, 2.0L, 4.0)),
+                          long double>),
+          "max variadic long double return type");
+
+    using max_variadic_type = decltype(arithmetic::max(-3, 7u, 2LL));
+
+    check((std::is_integral_v<max_variadic_type> &&
+           std::is_signed_v<max_variadic_type> &&
+           std::numeric_limits<max_variadic_type>::digits >=
+               std::numeric_limits<unsigned int>::digits &&
+           std::numeric_limits<max_variadic_type>::digits >=
+               std::numeric_limits<long long>::digits),
+          "max variadic signed return type preserves integer ranges");
+
+    check((std::is_same_v<decltype(arithmetic::max(-5, 7ULL, 2.5)), double> &&
+           std::is_same_v<decltype(arithmetic::max(-5, 2.5, 7ULL)), double> &&
+           std::is_same_v<decltype(arithmetic::max(2.5, -5, 7ULL)), double>),
+          "max variadic global return type independent of operand order");
+
+    // Variadic floating-point edge cases: 4
+
+    const auto max_variadic_nan = std::numeric_limits<double>::quiet_NaN();
+
+    check(arithmetic::max(1.0, max_variadic_nan, 2.0) == 2.0,
+          "max variadic intermediate NaN follows operand order");
+
+    check(std::isnan(arithmetic::max(1.0, 2.0, max_variadic_nan)),
+          "max variadic final NaN");
+
+    check(std::signbit(arithmetic::max(0.0, 0.0, -0.0)),
+          "max variadic equal values return last negative zero");
+
+    check(!std::signbit(arithmetic::max(-0.0, -0.0, 0.0)),
+          "max variadic equal values return last positive zero");
+
+    // Variadic mathematical identities: 2
+
+    bool max_variadic_reference_match = true;
+    bool max_variadic_permutation = true;
+
+    for (int i = -10; i <= 10; i++) {
+        for (int j = -10; j <= 10; j++) {
+            for (int k = -10; k <= 10; k++) {
+                const auto result = arithmetic::max(i, j, k);
+
+                max_variadic_reference_match &=
+                    result == std::max({i, j, k});
+
+                max_variadic_permutation &=
+                    result == arithmetic::max(i, k, j) &&
+                    result == arithmetic::max(j, i, k) &&
+                    result == arithmetic::max(j, k, i) &&
+                    result == arithmetic::max(k, i, j) &&
+                    result == arithmetic::max(k, j, i);
+            }
+        }
+    }
+
+    check(max_variadic_reference_match,
+          "max variadic standard library comparison");
+
+    check(max_variadic_permutation, "max variadic permutation invariance");
 
     // -------------------- clamp --------------------
 
@@ -2439,6 +2697,43 @@ int main() {
     check((std::is_same_v<decltype(arithmetic::clamp(-5, 0u, 10u)),
                           mathlib::common_numeric_type_t<int, unsigned int>>),
           "clamp promoted return type");
+
+    // Global three-type promotion: 10
+
+    check(arithmetic::clamp(2.5, -3, 7ULL) == 2.5,
+          "clamp global promotion inside interval");
+
+    check(arithmetic::clamp(-4.5, -3, 7ULL) == -3.0,
+          "clamp global promotion below interval");
+
+    check(arithmetic::clamp(8.5, -3, 7ULL) == 7.0,
+          "clamp global promotion above interval");
+
+    check(arithmetic::clamp(7ULL, -3.5, 5) == 5.0,
+          "clamp global promotion floating lower bound");
+
+    check(arithmetic::clamp(-5, 0ULL, 7.5) == 0.0,
+          "clamp global promotion floating upper bound");
+
+    check(arithmetic::clamp(8ULL, -3, 7.5L) == 7.5L,
+          "clamp global promotion long double upper bound");
+
+    check_exception<std::invalid_argument>(
+        [] { arithmetic::clamp(2.5, 7ULL, -3); },
+        "clamp global promotion reversed mixed integer bounds");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(2.5, -3, 7ULL)),
+                          double>),
+          "clamp global promotion double return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(-5, 0ULL, 7.5L)),
+                          long double>),
+          "clamp global promotion long double return type");
+
+    check((std::is_same_v<decltype(arithmetic::clamp(5, 0u, 10LL)),
+                          mathlib::common_numeric_type_t<int, unsigned int,
+                                                         long long>>),
+          "clamp global promotion three integral types");
 
     // Mathematical identities: 4
 

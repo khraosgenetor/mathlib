@@ -1,3 +1,8 @@
+/**
+ * @file algebra.hpp
+ * @brief Umbrella header for all algebraic submodules.
+ */
+
 #pragma once
 
 #include "include/mathlib/algebra/polynomials/polynomials.hpp"

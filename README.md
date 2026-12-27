@@ -17,38 +17,43 @@ see [LICENSE.md](LICENSE.md) for the full licensing terms.
 
 `[x]` / ☑ = implemented; `[ ]` / ☐ = pending; ◐ = partially implemented. implementation does not mean tested or numerically complete.
 
-- [x] arithmetic runtime testing (931/931 passed)
-- [x] arithmetic implementation and Doxygen documentation (45/45)
-- [x] core compile-time testing (80/80 passed)
-- [x] core negative compilation testing (3/3 passed)
-- [x] initial algebra polynomial implementation and doxygen documentation (20 implemented entries)
-- [x] algebra runtime testing (565,674/565,674 ordinary checks passed)
-- [ ] complete the polynomial submodule
-- [ ] resolve polynomial floating-point stability and division type restrictions
-- [ ] numeric promotion integration across existing functions
-- [ ] variadic numeric promotion
+- [x] arithmetic runtime testing (995/995 passed)
+- [x] arithmetic implementation and doxygen documentation (45/45 named entries)
+- [x] core compile-time testing (132/132 passed)
+- [x] core negative compilation testing (8/8 passed)
+- [x] variadic numeric promotion, minimum and maximum; global three-type clamp promotion
+- [x] dense univariate real-polynomial implementation and doxygen documentation (49/49 signatures)
+- [x] algebra ordinary runtime testing (579,420/579,420 passed)
+- [x] algebra optional floating-point stress testing (579,473/579,473 passed, including 53 additional checks)
+- [x] resolve the two previously reproduced Karatsuba cancellation and non-dyadic division regressions
+- [ ] complex polynomial roots, Laurent polynomials and additional polynomial algorithms
+- [ ] broader numeric promotion integration and mixed-type polynomial arithmetic
 - [ ] standardized NaN, infinity, and signed-zero handling
-- [x] arithmetic undefined-behaviour and float-cast-overflow sanitizer testing on GCC
-- [ ] additional sanitizer testing
+- [x] earlier arithmetic undefined-behaviour and float-cast-overflow sanitizer testing on GCC
+- [ ] rerun sanitizer checks on the expanded suites
 - [ ] cross-platform and cross-compiler testing
 - [ ] comprehensive numerical and edge-case testing
 - [ ] performance and numerical stability benchmarking
 
-implemented functions: 65/368 (17.66%)
+implemented functions: 94/389 (24.16%)
 
 arithmetic implementation: 45/45 (100%)
 
-algebra implementation: 20/82 (24.39%)
+algebra implementation: 49/103 (47.57%)
 
-polynomials implementation: 20/28 (71.43%)
+polynomials implementation: 49/49 (100% of the current real-polynomial scope)
 
-the arithmetic implementation count includes 44 user-facing functions and the shared `exponentSearch()` helper. the polynomial count includes 16 public entries (the constructor, ordinary member functions and operator overloads) and 4 private helpers. the tracker was expanded from the original 7 planned polynomial entries to 28 current entries; advanced features not yet listed are not included in the denominator.
+the arithmetic implementation count includes 44 user-facing named functions and the shared `exponentSearch()` helper. variadic overloads of `min()` and `max()` remain part of their existing named entries. the polynomial tracker counts explicit signatures separately: 38 public signatures (including the constructor and operator overloads) and 11 private helpers, or 46 distinct names. the three additional overloads are the second forms of `insertBefore()`, `insertAfter()`, and `integral()`. core type utilities and later features outside the current tracker are not included in the function count.
 
-total verified checks: 566,688/566,688 (100% of the ordinary suite)
+total verified checks: 580,555/580,555 (100% of the ordinary counted suite)
 
-verification breakdown: 931 arithmetic runtime checks, 565,674 algebra runtime checks, 80 core compile-time checks, and 3 core negative compilation checks.
+verification breakdown: 995 arithmetic runtime checks, 579,420 algebra runtime checks, 132 core compile-time checks, and 8 core negative compilation checks. the algebra test file also contains 14 standalone API type assertions, verified by compilation but not separately included in the runtime/core totals.
 
-verification figures reflect checks rerun using GCC in c++17 mode, including the 40 numerical-stability regression checks. the arithmetic suite also passes undefined-behaviour and float-cast-overflow sanitizer checks. all six ordinary ctest targets passed after the polynomial division update on the current gcc development environment. the algebra stress mode is separate from the ordinary suite: floating-point cancellation in Karatsuba multiplication and the exact-zero division guard are known issues reproduced in an isolated implementation check. cross-platform and additional sanitizer testing remain pending.
+optional extended verification: 580,608/580,608 counted checks when including the 53 additional algebra stress checks. the optional stress total includes the ordinary algebra checks, so the two totals must not be added together.
+
+latest development build: all 11/11 ctest targets passed in 1.17 seconds, including the 8 expected compilation failures. arithmetic took 0.05 seconds and algebra 0.65 seconds. these are test-suite timings, not individual algorithm benchmarks. the two previously failing floating-point stress cases now pass after selecting convolution for floating-point polynomials and using a scale-aware division cancellation check. prior arithmetic sanitizer results are historical; the expanded suites have not been rerun under sanitizers on the current repository build.
+
+a controlled comparison of the prior and current arithmetic implementations on the same original test workload with GCC, `-std=c++17 -O2`, gave median runtimes of 29.38 ms and 29.53 ms respectively (five paired runs). no substantial regression was detected in that workload; comprehensive benchmarking and the Karatsuba crossover calibration remain pending.
 
 see [known limitations](limitations/README.md) for module-specific limitations, testing details, and pending improvements.
 
@@ -61,18 +66,18 @@ see [known limitations](limitations/README.md) for module-specific limitations, 
 | powers | 7/7 | 183 | 0 |
 | roots | 3/3 | 82 | 0 |
 | rounding | 6/6 | 150 | 0 |
-| comparison | 3/3 | 130 | 0 |
+| comparison | 3/3 | 194 | 0 |
 | integer | 7/7 | 171 | 0 |
-| total | 45/45 | 931 | 0 |
+| total | 45/45 | 995 | 0 |
 
 ### algebra testing status
 
 | submodule | implemented | tests passed | tests failed |
 | --- | ---: | ---: | ---: |
-| polynomials | 20/28 | 565,674 | 0 |
-| total | 20/82 | 565,674 | 0 |
+| polynomials | 49/49 | 579,420 | 0 |
+| total | 49/103 | 579,420 | 0 |
 
-these figures cover the ordinary suite in `tests/algebra.cpp`. the optional `--stress-fp` mode is excluded from the passing count. no other algebra submodule is implemented yet.
+these figures cover the ordinary suite in `tests/algebra.cpp`. the optional `--stress-fp` mode passed 579,473 checks, including 53 additional checks. no other algebra submodule is implemented yet.
 
 see [polynomial limitations](limitations/algebra/polynomials.md) for known restrictions.
 
@@ -88,7 +93,7 @@ see [polynomial limitations](limitations/algebra/polynomials.md) for known restr
   - [x] integer
 - [ ] algebra (partially implemented)
   - [ ] elementary
-  - [ ] polynomials (20/28; partially implemented)
+  - [x] polynomials (49/49; current real-polynomial scope)
   - [ ] equations
   - [ ] inequalities
   - [ ] complex
@@ -222,7 +227,7 @@ see [polynomial limitations](limitations/algebra/polynomials.md) for known restr
 | arithmetic | comparison | numeric comparisons | ☑ |
 | arithmetic | integer | integer properties and operations | ☑ |
 | algebra | elementary | elementary algebra | ☐ |
-| algebra | polynomials | dense univariate polynomial operations | ◐ |
+| algebra | polynomials | dense univariate real-polynomial operations | ☑ |
 | algebra | equations | equation solving | ☐ |
 | algebra | inequalities | inequality solving | ☐ |
 | algebra | complex | complex arithmetic | ☐ |
@@ -369,9 +374,9 @@ table checkboxes are status symbols (edit the markdown to update them).
 | rounding | `trunc()` | trunc calculation | ☑ |
 | rounding | `box()` | greatest integer function | ☑ |
 | rounding | `frac()` | fractional part | ☑ |
-| comparison | `min()` | min calculation | ☑ |
-| comparison | `max()` | max calculation | ☑ |
-| comparison | `clamp()` | clamp calculation | ☑ |
+| comparison | `min()` | binary and variadic numeric minimum | ☑ |
+| comparison | `max()` | binary and variadic numeric maximum | ☑ |
+| comparison | `clamp()` | clamp with global three-type promotion | ☑ |
 | integer | `gcd()` | greatest common divisor | ☑ |
 | integer | `lcm()` | least common multiple | ☑ |
 | integer | `factorial()` | factorial calculation | ☑ |
@@ -392,29 +397,50 @@ table checkboxes are status symbols (edit the markdown to update them).
 | polynomials | `split()` | split a polynomial at a coefficient index | ☑ |
 | polynomials | `multiplyTwoSimplePolynomials()` | ordinary discrete convolution | ☑ |
 | polynomials | `karatsuba()` | recursive Karatsuba multiplication | ☑ |
-| polynomials | `evaluate()` | polynomial evaluation using Horner's method | ☑ |
-| polynomials | `getCoefficient()` | coefficient retrieval with zero outside the stored range | ☑ |
-| polynomials | `degree()` | polynomial degree with optional zero-polynomial result | ☑ |
-| polynomials | `isZero()` | zero polynomial detection | ☑ |
+| polynomials | `horner()` | shared scalar evaluation and polynomial composition | ☑ |
+| polynomials | `isFinite()` | finite-value classification | ☑ |
+| polynomials | `padRootBound()` | conservative epsilon padding of a root bound | ☑ |
+| polynomials | `cauchyRootBound()` | Cauchy root bound | ☑ |
+| polynomials | `evaluateForRoots()` | scaled and reciprocal Horner evaluation for root isolation | ☑ |
+| polynomials | `bisectRoot()` | sign-bracketed root refinement | ☑ |
+| polynomials | `rootsLongDouble()` | recursive internal real-root isolation | ☑ |
+| polynomials | `cast<U>()` | convert coefficient types | ☑ |
+| polynomials | `shift(offset)` | shift coefficients by signed exponent offset | ☑ |
+| polynomials | `insertBefore(index, value)` | insert one coefficient before an index | ☑ |
+| polynomials | `insertBefore(index, count, value)` | insert repeated coefficients before an index | ☑ |
+| polynomials | `insertAfter(index, value)` | insert one coefficient after an index | ☑ |
+| polynomials | `insertAfter(index, count, value)` | insert repeated coefficients after an index | ☑ |
+| polynomials | `differentiate()` | polynomial derivative | ☑ |
+| polynomials | `integral(constant)` | indefinite integral with optional constant and promotion | ☑ |
+| polynomials | `integral(ll, ul)` | definite integral with scalar promotion | ☑ |
+| polynomials | `antiDerivative(constant)` | alias for indefinite integral | ☑ |
 | polynomials | `add()` | polynomial addition | ☑ |
 | polynomials | `subtract()` | polynomial subtraction | ☑ |
-| polynomials | `multiply()` | automatic multiplication algorithm selection | ☑ |
-| polynomials | `divmod()` | polynomial long division returning quotient and remainder | ☑ |
-| polynomials | `divide()` | polynomial quotient | ☑ |
-| polynomials | `mod()` | polynomial remainder | ☑ |
+| polynomials | `multiply()` | automatic convolution or Karatsuba selection | ☑ |
+| polynomials | `divmod()` | long division returning a promoted quotient and remainder | ☑ |
+| polynomials | `divide()` | promoted polynomial quotient | ☑ |
+| polynomials | `mod()` | promoted polynomial remainder | ☑ |
 | polynomials | `operator+` | polynomial addition operator | ☑ |
+| polynomials | `operator+=` | compound addition | ☑ |
 | polynomials | `operator-` | polynomial subtraction operator | ☑ |
+| polynomials | `operator-=` | compound subtraction | ☑ |
 | polynomials | `operator*` | polynomial multiplication operator | ☑ |
-| polynomials | `operator/` | polynomial division operator | ☑ |
-| polynomials | `operator%` | polynomial remainder operator | ☑ |
-| polynomials | `differentiate()` | polynomial derivative | ☐ |
-| polynomials | `integrate()` | polynomial antiderivative | ☐ |
-| polynomials | `power()` | non-negative integer polynomial exponentiation | ☐ |
-| polynomials | `compose()` | polynomial composition | ☐ |
-| polynomials | `monic()` | normalize a nonzero polynomial to leading coefficient one | ☐ |
-| polynomials | `gcd()` | polynomial greatest common divisor | ☐ |
-| polynomials | `lcm()` | polynomial least common multiple | ☐ |
-| polynomials | `roots()` | polynomial root finding | ☐ |
+| polynomials | `operator*=` | compound multiplication | ☑ |
+| polynomials | `operator/` | promoted polynomial division operator | ☑ |
+| polynomials | `operator/=` | compound division with promotion rejection | ☑ |
+| polynomials | `operator%` | promoted polynomial remainder operator | ☑ |
+| polynomials | `operator%=` | compound remainder with promotion rejection | ☑ |
+| polynomials | `monic()` | normalize a nonzero polynomial to leading coefficient one | ☑ |
+| polynomials | `gcd()` | monic polynomial greatest common divisor | ☑ |
+| polynomials | `lcm()` | monic polynomial least common multiple | ☑ |
+| polynomials | `power()` | non-negative integer polynomial exponentiation | ☑ |
+| polynomials | `roots()` | approximate real roots in ascending order, with multiplicity | ☑ |
+| polynomials | `evaluate()` | polynomial scalar evaluation using Horner's method | ☑ |
+| polynomials | `compose()` | polynomial composition | ☑ |
+| polynomials | `getCoefficient()` | coefficient retrieval with zero outside the stored range | ☑ |
+| polynomials | `operator[]` | coefficient retrieval operator | ☑ |
+| polynomials | `degree()` | polynomial degree with optional zero-polynomial result | ☑ |
+| polynomials | `isZero()` | zero polynomial detection | ☑ |
 | equations | `solve_linear()` | solve linear calculation | ☐ |
 | equations | `solve_quadratic()` | solve quadratic calculation | ☐ |
 | equations | `solve_cubic()` | solve cubic calculation | ☐ |

@@ -10,11 +10,28 @@ this directory documents the known limitations, implementation restrictions, num
 - floating-point operations are subject to rounding, cancellation, and precision loss.
 - handling of NaN, infinity, and signed zero is not yet standardized across all modules.
 - numeric promotion is not yet integrated into every mathematical function.
-- the polynomial submodule is partially implemented; mixed coefficient types, fractional integral division, and floating-point numerical stability remain unresolved.
-- exhaustive boundary testing, additional sanitizer testing, and cross-platform verification remain pending; selected GCC sanitizer checks have been completed for arithmetic.
+- the current dense univariate real-polynomial submodule is implemented. automatic promotion is supported for division, integration and selected derived operations, but cross-type polynomial arithmetic, complex roots, Laurent polynomials, and arbitrary precision remain pending.
+- floating-point polynomial multiplication now uses ordinary convolution to avoid Karatsuba-specific cancellation. signed overflow, unsigned wrapping, and general floating-point rounding remain possible.
+- floating-point polynomial long division uses a relative leading-coefficient cancellation check; it may still fail on poorly scaled inputs or lose accuracy in other coefficients.
+- higher-degree real roots are numerical approximations; closely spaced roots and inferred multiplicities may be inaccurate. the Cauchy bound or intermediate evaluation can exceed the available floating-point range even when some roots are representable.
+- exhaustive boundary testing, additional sanitizer testing, and cross-platform verification remain pending; selected GCC sanitizer checks passed on an earlier arithmetic version and have not been repeated on the expanded repository suite.
 - performance and numerical stability are not yet fully benchmarked.
 
-the ordinary algebra test suite passes, but optional numerical-stability stress cases are tracked separately. see [polynomial limitations](algebra/polynomials.md) for the known Karatsuba and long division issues.
+## verification status
+
+| category | passing checks | failed checks |
+|---|---:|---:|
+| arithmetic runtime | 995 | 0 |
+| algebra ordinary runtime | 579,420 | 0 |
+| core compile-time | 132 | 0 |
+| core expected compilation failures | 8 | 0 |
+| **ordinary counted total** | **580,555** | **0** |
+| additional algebra stress checks | 53 | 0 |
+| **extended counted total** | **580,608** | **0** |
+
+all 11 ctest targets passed in 1.17 seconds on the development build. the complete optional algebra stress run passed 579,473 checks (ordinary plus 53 additional). both previously reproduced polynomial stress regressions now pass. the 14 standalone algebra API static assertions are also compiled, but are not included in the runtime/core totals above.
+
+passing the suite is not proof of universal numerical correctness. see [polynomial limitations](algebra/polynomials.md), [comparison limitations](arithmetic/comparison.md), and [type system limitations](core/types.md) for remaining restrictions.
 
 ## module index
 

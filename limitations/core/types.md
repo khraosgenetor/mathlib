@@ -12,8 +12,8 @@
 ## supported behaviour
 
 - compile-time numeric type detection.
-- detection of mixed signedness between integral types.
-- automatic numeric type promotion.
+- variadic detection of mixed signedness across integral types.
+- single-type and variadic global numeric type promotion.
 - range-based selection of signed integer types.
 - rejection of unsupported numeric combinations at compile time.
 - support for standard integral and floating-point types, excluding bool from numeric promotion.
@@ -31,8 +31,8 @@
 
 ### known limitations
 
-- only detects mixed signedness between integral types.
-- floating-point operands always produce a false result.
+- accepts a type pack; true only when all types are integral and at least one signed and one unsigned type are present.
+- empty packs, single-type packs, same-signedness packs, and packs containing a floating-point or other non-integral type produce false.
 - bool may be classified as an unsigned integral type by the underlying standard library traits.
 - detection of mixed signedness does not guarantee that a suitable common signed type exists.
 
@@ -40,11 +40,11 @@
 
 ### known limitations
 
-- currently accepts exactly two template arguments.
-- nested promotion of three or more types may be order-dependent.
-- unsupported intermediate promotions may cause compilation failure even when a suitable final floating-point type exists.
+- accepts one or more template arguments; an empty common-type request is unsupported.
+- determines a global promoted type across the original pack. callers should pass every operand type directly instead of manually nesting promotions.
+- all-integral mixed-signedness packs choose a signed type based on the maximum input range; a pack containing floating-point types instead follows standard c++ common-type rules.
 - boolean and non-arithmetic types are rejected at compile time.
-- mixed signed and unsigned integer types are rejected when no supported signed type can represent both input ranges.
+- mixed signed and unsigned integer packs are rejected when no supported signed type can represent all input ranges.
 - signed integer promotion selects the first suitable type from int, long, and long long.
 - resulting types may differ between platforms due to differences in integer widths.
 - mixed signedness promotion may select a different signed type of equal representable range.
@@ -58,6 +58,7 @@
 
 - runtime type-selection overhead: none
 - runtime auxiliary storage for type selection: none
+- mixed integral range detection examines the type pack at compile time; no runtime iteration or recursive dispatch is needed.
 
 all type-selection operations are performed at compile time.
 
@@ -73,15 +74,21 @@ all type-selection operations are performed at compile time.
 | mixed signedness promotion | 13 |
 | value preservation | 7 |
 | cv-qualified types | 3 |
-| negative compilation checks | 3 |
-| total | 83 |
+| variadic mixed signedness detection | 12 |
+| single-type promotion | 3 |
+| variadic same signedness promotion | 5 |
+| variadic floating-point promotion | 12 |
+| variadic mixed signedness promotion | 15 |
+| variadic value preservation | 5 |
+| negative compilation checks | 8 |
+| **total** | **140** |
 
-all 83 checks passed on the current development environment.
+all 132 positive static assertions and 8 independently registered expected compilation failures passed. the additional negative cases reject unsupported variadic integral ranges, bool or a non-numeric type within a pack, and invalid single-type promotions.
 
 ## pending improvements
 
-- [ ] variadic numeric promotion
-- [ ] order-independent multi-type promotion
+- [x] variadic numeric promotion
+- [x] global multi-type promotion with permutation coverage
 - [ ] improved compile-time diagnostics
 - [ ] consistent boolean exclusion across numeric traits
 - [ ] integration into existing mathematical functions

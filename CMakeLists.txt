@@ -57,10 +57,27 @@ function(add_core_negative_test name macro expected)
 endfunction()
 
 add_core_negative_test(unsupported_range TEST_UNSUPPORTED_RANGE
-    "No signed integer type can represent both input types")
+    "No signed integer type can represent all input types")
+
 add_core_negative_test(bool TEST_BOOL
     "Expected numeric types excluding bool")
+
 add_core_negative_test(non_numeric TEST_NON_NUMERIC
+    "Expected numeric types excluding bool")
+
+add_core_negative_test(variadic_unsupported_range TEST_VARIADIC_UNSUPPORTED_RANGE
+    "No signed integer type can represent all input types")
+
+add_core_negative_test(variadic_bool TEST_VARIADIC_BOOL
+    "Expected numeric types excluding bool")
+
+add_core_negative_test(variadic_non_numeric TEST_VARIADIC_NON_NUMERIC
+    "Expected numeric types excluding bool")
+
+add_core_negative_test(single_bool TEST_SINGLE_BOOL
+    "Expected numeric types excluding bool")
+
+add_core_negative_test(single_non_numeric TEST_SINGLE_NON_NUMERIC
     "Expected numeric types excluding bool")
 
 add_executable(algebra_test tests/algebra.cpp)
