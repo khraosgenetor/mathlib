@@ -6,3 +6,4 @@
 #pragma once
 
 #include "include/mathlib/algebra/polynomials/polynomials.hpp"
+#include "include/mathlib/algebra/sequences/sequences.hpp"
